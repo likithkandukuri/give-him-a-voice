@@ -12,9 +12,10 @@ import { pickOfflineLine } from '../../lib/creature/offlineLines';
  * Body: a 16 kHz mono WAV recording (Content-Type: audio/wav).
  * Header: X-Device-Key, which must match DEVICE_KEY, or the answer is 401.
  * Response: {"heard": "...", "reply": "..."}. The audio goes straight to Gemini,
- * which both hears the question and answers it. On any failure (including an
- * 8-second timeout) the reply is an offline creature line and "offline" is true,
- * so the robot never goes silent. Audio and transcripts are never logged or stored.
+ * which both hears the question and answers it. Models are tried in order (GEMINI_MODEL,
+ * then GEMINI_FALLBACK_MODELS); only if every model fails is the reply an offline creature
+ * line with "offline": true, so the robot never goes silent. The X-Creature-Model header
+ * names the model that answered. Audio and transcripts are never logged or stored.
  */
 export const prerender = false;
 
@@ -36,13 +37,14 @@ interface VoiceReply {
   offline?: true;
 }
 
-const json = (body: unknown, status: number) =>
+const json = (body: unknown, status: number, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
   });
 
-const offline = (heard = '') => json({ heard, reply: pickOfflineLine(), offline: true } satisfies VoiceReply, 200);
+const offline = (heard = '') =>
+  json({ heard, reply: pickOfflineLine(), offline: true } satisfies VoiceReply, 200, { 'X-Creature-Model': 'offline' });
 
 function sameSecret(a: string, b: string): boolean {
   const digest = (value: string) => createHash('sha256').update(value).digest();
@@ -74,7 +76,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   let heard = '';
   try {
-    const text = await askGemini({
+    const { text, model } = await askGemini({
       input: [
         { type: 'text', text: VOICE_TASK },
         { type: 'audio', data: Buffer.from(audio).toString('base64'), mime_type: 'audio/wav' },
@@ -82,14 +84,15 @@ export const POST: APIRoute = async ({ request }) => {
       systemInstruction: CREATURE_SYSTEM_PROMPT,
       jsonSchema: HEARD_REPLY_SCHEMA,
       signal: request.signal,
+      logLabel: 'creature-voice',
     });
     const parsed = JSON.parse(text) as Partial<VoiceReply>;
     heard = typeof parsed.heard === 'string' ? parsed.heard.trim().slice(0, 1000) : '';
     const reply = typeof parsed.reply === 'string' ? cleanForSpeech(parsed.reply) : '';
     if (!reply) throw new GeminiError('empty', 'No reply in the JSON.');
-    return json({ heard, reply } satisfies VoiceReply, 200);
+    return json({ heard, reply } satisfies VoiceReply, 200, { 'X-Creature-Model': model });
   } catch (err) {
-    console.error(`[creature-voice] ${err instanceof GeminiError ? `${err.kind}: ${err.message}` : 'unexpected failure'}`);
+    console.error(`[creature-voice] offline line used: ${err instanceof GeminiError ? `${err.kind}: ${err.message}` : 'unexpected failure'}`);
     return offline(heard);
   }
 };

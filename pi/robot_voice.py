@@ -37,7 +37,7 @@ PIPER_MODEL = os.environ.get("PIPER_MODEL", "").strip()  # optional path to a Pi
 
 BUTTON_PIN = 17
 LED_PIN = 27
-REQUEST_TIMEOUT = 15  # seconds; the server itself gives Gemini 8 of them
+REQUEST_TIMEOUT = 15  # seconds; longer than the server's 9.5 s across all Gemini models
 MIN_RECORDING = 0.4  # seconds; shorter presses count as accidental
 MAX_RECORDING = 30  # seconds; arecord stops on its own after this
 
@@ -142,7 +142,7 @@ def ask_creature(wav: bytes) -> str | None:
     if heard:
         log(f"Heard: {heard}")
     if data.get("offline"):
-        log("Gemini didn't answer in time, so the website sent an offline line.")
+        log("No Gemini model answered in time, so the website sent an offline line.")
     return reply or None
 
 

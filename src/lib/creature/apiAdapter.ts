@@ -9,8 +9,8 @@ import {
 
 const RETRYABLE: CreatureErrorCode[] = ['rate_limited', 'upstream_error', 'network_error'];
 
-/** The server stops waiting for Gemini after 8 seconds; allow a little more for the network. */
-const CLIENT_TIMEOUT_MS = 10_000;
+/** The server stops trying Gemini models after 9.5 seconds; allow a little more for the network. */
+const CLIENT_TIMEOUT_MS = 13_000;
 
 function isErrorBody(value: unknown): value is CreatureErrorBody {
   return (

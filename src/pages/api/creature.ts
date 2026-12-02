@@ -8,8 +8,9 @@ import { pickOfflineLine } from '../../lib/creature/offlineLines';
 
 /**
  * POST /api/creature — the Talk page. Text in, the creature's reply out, from Google Gemini.
- * If Gemini fails or takes longer than 8 seconds, the reply is an offline creature line
- * (source "offline"), so the conversation never breaks. Conversation content is never logged.
+ * Models are tried in order (GEMINI_MODEL, then GEMINI_FALLBACK_MODELS). Only if every model
+ * fails within the time limit is the reply an offline creature line (source "offline").
+ * The X-Creature-Model header names the model that answered. Conversation content is never logged.
  */
 export const prerender = false;
 
@@ -82,18 +83,19 @@ export const POST: APIRoute = async (context) => {
   }
 
   try {
-    const text = await askGemini({
+    const { text, model } = await askGemini({
       input: buildInput(result.value.message, result.value.history),
       systemInstruction: CREATURE_SYSTEM_PROMPT,
       signal: request.signal,
+      logLabel: 'creature',
     });
     const reply = cleanForSpeech(text);
     if (!reply) throw new GeminiError('empty', 'Reply was empty after cleaning.');
-    return json({ reply, source: 'ai' } satisfies CreatureReply, 200);
+    return json({ reply, source: 'ai' } satisfies CreatureReply, 200, { 'X-Creature-Model': model });
   } catch (err) {
     // Log the failure category only, never the conversation.
-    console.error(`[creature] ${err instanceof GeminiError ? `${err.kind}: ${err.message}` : 'unexpected failure'}`);
-    return json({ reply: pickOfflineLine(), source: 'offline' } satisfies CreatureReply, 200);
+    console.error(`[creature] offline line used: ${err instanceof GeminiError ? `${err.kind}: ${err.message}` : 'unexpected failure'}`);
+    return json({ reply: pickOfflineLine(), source: 'offline' } satisfies CreatureReply, 200, { 'X-Creature-Model': 'offline' });
   }
 };
 

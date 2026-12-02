@@ -56,7 +56,7 @@ Add your keys to a `.env` file (copy `.env.example`) for local testing, and to V
 - `GEMINI_MODEL`: optional; defaults to `gemini-4-hydrogen`.
 - `DEVICE_KEY`: the shared secret the Raspberry Pi sends to `/api/creature-voice`.
 
-If Gemini fails or takes more than 8 seconds, the creature answers with an offline line instead. Details: [docs/PHASE-2.md](docs/PHASE-2.md). Robot setup: [pi/README.md](pi/README.md).
+If the main model is overloaded or slow, the next model in `GEMINI_FALLBACK_MODELS` answers instead (default `gemini-3.8-flash,gemini-3.5-flash-lite`). Only if every model fails within 9.5 seconds does the creature use an offline line. Details: [docs/PHASE-2.md](docs/PHASE-2.md). Robot setup: [pi/README.md](pi/README.md).
 
 ## Security
 
