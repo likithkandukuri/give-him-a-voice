@@ -1,0 +1,295 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import VersionTabs from '../components/VersionTabs.astro';
+import SeeHear from '../components/SeeHear.astro';
+import StitchDivider from '../components/StitchDivider.astro';
+import { versions, comparison } from '../data/versions';
+
+const versionLabels = Object.fromEntries(versions.map((v) => [v.id, `${v.label} (${v.year})`]));
+
+/* Small line icons for each version's column */
+const icons = {
+  novel: 'M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5V5.5ZM12 6v13.5',
+  film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',
+  robot: 'M7 7h10v8H7zM10 10.5h.01M14 10.5h.01M12 4v3M5 19h14M8 15v4M16 15v4',
+} as const;
+---
+
+<BaseLayout
+  title="Three Versions"
+  description="Frankenstein’s creature in Mary Shelley’s novel, James Whale’s 1931 film, and a robot built to talk back."
+>
+  <section class="page-container pt-12 pb-2 sm:pt-16">
+    <SectionHeading level={1} eyebrow="Novel · Film · Robot" title="Three Versions">
+      <p>Same creature, three bodies. What changes is whether he gets to speak, and whether anyone listens.</p>
+    </SectionHeading>
+  </section>
+
+  <!-- The three versions -->
+  <section class="section pt-8" aria-labelledby="versions-heading">
+    <div class="page-container">
+      <h2 id="versions-heading" class="sr-only">The three versions</h2>
+      <VersionTabs versions={versions} />
+    </div>
+  </section>
+
+  <StitchDivider />
+
+  <!-- See vs. hear -->
+  <section class="section" aria-labelledby="seehear-heading">
+    <div class="page-container">
+      <SectionHeading id="seehear-heading" eyebrow="Flip it" title="What you see, what you hear">
+        <p>Switch between the two and watch which version loses its voice.</p>
+      </SectionHeading>
+      <div class="mt-8">
+        <SeeHear />
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison matrix -->
+  <section class="section pt-0" aria-labelledby="compare-heading">
+    <div class="page-container">
+      <SectionHeading id="compare-heading" eyebrow="Side by side" title="Four questions, three answers" />
+
+      <div class="matrix mt-10">
+        <div class="matrix__head" aria-hidden="true">
+          <span></span>
+          {
+            versions.map((v) => (
+              <span class:list={['matrix__col', `matrix__col--${v.id}`]}>
+                <svg viewBox="0 0 24 24" class="matrix__icon">
+                  <path d={icons[v.id]} />
+                </svg>
+                {v.label} <em>{v.year}</em>
+              </span>
+            ))
+          }
+        </div>
+        {
+          comparison.map((dimension) => (
+            <section class="matrix__row" aria-labelledby={`dim-${dimension.id}`} data-reveal>
+              <div class="matrix__dimension">
+                <h3 id={`dim-${dimension.id}`}>{dimension.label}</h3>
+                <p>{dimension.question}</p>
+                {dimension.basis === 'interpretation' && <span class="interp__label mt-2 inline-block">My reading</span>}
+              </div>
+              <dl class="matrix__cells">
+                {versions.map((v) => (
+                  <div class:list={['matrix__cell', `matrix__cell--${v.id}`]}>
+                    <dt>
+                      <svg viewBox="0 0 24 24" class="matrix__icon" aria-hidden="true">
+                        <path d={icons[v.id]} />
+                      </svg>
+                      {versionLabels[v.id]}
+                    </dt>
+                    <dd>{dimension.entries[v.id]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .interp__label {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--brass-soft);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+  }
+  .matrix__icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .matrix {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .matrix__head {
+    display: none;
+  }
+  .matrix__row {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-card);
+    transition: background-color 0.3s ease;
+  }
+  .matrix__dimension h3 {
+    font-size: 1.6rem;
+  }
+  .matrix__dimension p {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--brass-text);
+  }
+  .matrix__cells {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+  }
+  .matrix__cell {
+    padding: 0.75rem 0.9rem;
+    border-radius: 0.6rem;
+    border-left: 4px solid var(--cell-accent);
+    background: var(--cell-bg);
+  }
+  .matrix__cell--novel {
+    --cell-accent: var(--mark-novel);
+    --cell-bg: color-mix(in srgb, var(--book-paper) 55%, transparent);
+  }
+  .matrix__cell--film {
+    --cell-accent: var(--mark-film);
+    --cell-bg: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-left-style: dashed;
+  }
+  .matrix__cell--robot {
+    --cell-accent: var(--mark-robot);
+    --cell-bg: color-mix(in srgb, var(--mark-robot) 9%, transparent);
+  }
+  .matrix__cell dt {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .matrix__cell dt .matrix__icon {
+    color: var(--cell-accent);
+  }
+  .matrix__cell dd {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .matrix__cell--novel dd {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+  .matrix__cell--robot dd {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  @media (min-width: 64rem) {
+    .matrix {
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      background: var(--paper-raised);
+      box-shadow: var(--shadow-lift);
+      overflow: hidden;
+    }
+    .matrix__head,
+    .matrix__row,
+    .matrix__cells {
+      display: grid;
+      grid-template-columns: 13rem repeat(3, 1fr);
+    }
+    .matrix__head {
+      border-bottom: 1px solid var(--line);
+      background: var(--paper-sunk);
+    }
+    .matrix__col {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 1.1rem 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      border-top: 4px solid var(--col-accent);
+    }
+    .matrix__col em {
+      color: var(--brass-text);
+    }
+    .matrix__col .matrix__icon {
+      color: var(--col-accent);
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+    .matrix__col--novel {
+      --col-accent: var(--mark-novel);
+    }
+    .matrix__col--film {
+      --col-accent: var(--mark-film);
+    }
+    .matrix__col--robot {
+      --col-accent: var(--mark-robot);
+    }
+    .matrix__row {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .matrix__row + .matrix__row {
+      border-top: 1px solid var(--line);
+    }
+    /* Row highlight */
+    .matrix__row:hover {
+      background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+    }
+    .matrix__dimension {
+      padding: 1.5rem;
+    }
+    .matrix__cells {
+      grid-column: 2 / -1;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0;
+      gap: 0;
+    }
+    .matrix__cell {
+      padding: 1.5rem;
+      border-radius: 0;
+      border-left: 1px solid var(--line);
+      position: relative;
+    }
+    .matrix__cell::before {
+      content: '';
+      position: absolute;
+      top: 1.5rem;
+      left: -1px;
+      height: 1.75rem;
+      border-left: 4px solid var(--cell-accent);
+    }
+    .matrix__cell--film::before {
+      border-left-style: dashed;
+    }
+    /* The column header already names the version. */
+    .matrix__cell dt {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .matrix__cell dd {
+      margin-top: 0;
+    }
+  }
+</style>

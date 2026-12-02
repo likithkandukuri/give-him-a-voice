@@ -1,0 +1,357 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CitationEntry from '../components/CitationEntry.astro';
+import StitchDivider from '../components/StitchDivider.astro';
+import { worksCited } from '../data/citations';
+import { sortCitations } from '../lib/mla';
+import { tornClip } from '../lib/torn';
+import { site } from '../data/site';
+
+const entries = sortCitations(worksCited);
+const noteClip = tornClip(41, { depth: 10, steps: 40 });
+
+const readingPath = [
+  { href: '/three-versions#novel', label: 'The Novel', text: 'his voice' },
+  { href: '/three-versions#film', label: 'The Film', text: 'his silence' },
+  { href: '/three-versions#robot', label: 'The Robot', text: 'his voice, given back' },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Artist statement and Works Cited for Give Him a Voice, a Frankenstein project by Likith Kumar Kandukuri."
+>
+  <section class="page-container pt-12 pb-4 sm:pt-16">
+    <SectionHeading level={1} eyebrow="About the project" title="Why give him a voice?" />
+    <dl class="facts">
+      <div>
+        <dt>Made by</dt>
+        <dd>{site.author}</dd>
+      </div>
+      <div>
+        <dt>Course</dt>
+        <dd>{site.course}</dd>
+      </div>
+      <div>
+        <dt>School</dt>
+        <dd>{site.institution}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- Where it started -->
+  <section class="section pt-10 pb-0" aria-labelledby="start-heading">
+    <div class="page-container grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+      <SectionHeading id="start-heading" eyebrow="Where it started" title="Reading it in class" />
+      <ol class="origin" role="list">
+        <li>
+          When I first read <cite>Frankenstein</cite> in class, I was shocked because the creature was nothing like the
+          monster I always thought he was.
+        </li>
+        <li>
+          In the book, the creature teaches himself how to read and speak, and he tells Victor his whole story in his own
+          words.
+        </li>
+        <li>
+          Now that I think about it, that is crazy, because the movie took away the one thing that made him human, his
+          voice.
+        </li>
+        <li>That is why I am building my own creature, a robot on wheels with a speaker connected to AI so it can talk back.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Artist statement: a signed note -->
+  <section class="section pt-10" aria-labelledby="statement-heading">
+    <div class="page-container max-w-3xl">
+      <div class="note torn-shadow">
+        <span class="note__tape note__tape--left" aria-hidden="true"></span>
+        <span class="note__tape note__tape--right" aria-hidden="true"></span>
+        <article class="note__page skin-book" style={`clip-path:${noteClip}`}>
+          <h2 id="statement-heading" class="note__label">Artist statement</h2>
+          <p>As an ECE major, I build things all the time. This time I am kind of in Victor’s position.</p>
+          <p>
+            Jacob Brogan writes that “after bringing his creature to life, Frankenstein effectively abandons it” (Brogan).
+            I think that is the same question people building AI are facing right now: when you make something that can
+            talk and act on its own, are you going to take care of it or walk away like Victor did?
+          </p>
+          <p>
+            To be honest, my robot’s voice will come from AI and not a real mind, so it is kind of the opposite of the
+            book, where he had a real mind and nobody listened.
+          </p>
+          <p class="note__vow">But this time I will take full responsibility for what I make.</p>
+          <div class="note__sign">
+            <span class="note__name">{site.author}</span>
+            <svg class="note__swash" viewBox="0 0 260 24" aria-hidden="true">
+              <path d="M4 16 C60 4 120 22 170 12 C200 6 226 8 256 14" pathLength="1"></path>
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <nav class="path" aria-label="Read the three versions">
+        <p class="path__title">Read it in order</p>
+        <ol class="path__list" role="list">
+          {
+            readingPath.map((step) => (
+              <li>
+                <a href={step.href} class="path__link">
+                  <span class="path__label">{step.label}</span>
+                  <span class="path__text">{step.text}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+  </section>
+
+  <!-- How it is made -->
+  <section class="page-container pb-6" aria-labelledby="made-heading">
+    <div class="made skin-blueprint">
+      <h2 id="made-heading" class="bp-label">How this site is made</h2>
+      <p>
+        Built with Astro and hand-drawn SVG. The type is Fraunces, Inter, and JetBrains Mono. The creature’s chat uses
+        Google Gemini, an AI, to answer in his voice, and nothing you type is saved on this site.
+      </p>
+    </div>
+  </section>
+
+  <StitchDivider />
+
+  <!-- Works Cited -->
+  <section class="section" aria-labelledby="works-cited">
+    <div class="page-container max-w-4xl">
+      <div class="cited card card-stitched">
+        <p class="eyebrow justify-center">MLA 9</p>
+        <h2 id="works-cited" class="cited__title">Works Cited</h2>
+        <ul class="mt-8" role="list">
+          {entries.map((entry) => <CitationEntry entry={entry} />)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin-top: 1.75rem;
+  }
+  .facts dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+  }
+  .facts dd {
+    margin-top: 0.2rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+
+  /* Where it started: one numbered thought per line */
+  .origin {
+    display: grid;
+    gap: 1rem;
+    counter-reset: origin;
+  }
+  .origin li {
+    position: relative;
+    padding-left: 3rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--ink);
+    counter-increment: origin;
+  }
+  .origin li::before {
+    content: counter(origin, upper-roman) '.';
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    width: 2.2rem;
+    font-style: italic;
+    color: var(--brass-text);
+  }
+
+  .made {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+  }
+  .made p {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    color: var(--bp-text);
+  }
+
+  /* The note: torn, taped, ruled */
+  .note {
+    position: relative;
+    transform: rotate(-0.7deg);
+  }
+  .note__tape {
+    position: absolute;
+    z-index: 2;
+    top: -0.9rem;
+    width: 7rem;
+    height: 1.9rem;
+    background: color-mix(in srgb, var(--brass-soft) 75%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .note__tape--left {
+    left: 8%;
+    transform: rotate(-6deg);
+  }
+  .note__tape--right {
+    right: 8%;
+    transform: rotate(5deg);
+  }
+  .note__page {
+    --rule: 2rem;
+    position: relative;
+    padding: calc(var(--rule) * 1.5) clamp(1.5rem, 6vw, 3.5rem) calc(var(--rule) * 1.5) clamp(2.25rem, 8vw, 4.75rem);
+    background-color: var(--book-paper-hi);
+    background-image:
+      linear-gradient(90deg, transparent calc(clamp(2.25rem, 8vw, 4.75rem) - 0.9rem), color-mix(in srgb, var(--book-annot) 45%, transparent) 0 calc(clamp(2.25rem, 8vw, 4.75rem) - 0.8rem), transparent 0),
+      repeating-linear-gradient(180deg, transparent 0 calc(var(--rule) - 1px), color-mix(in srgb, var(--book-rule) 55%, transparent) calc(var(--rule) - 1px) var(--rule));
+    background-position: 0 0, 0 calc(var(--rule) * 0.25 + 1px);
+  }
+  .note__page p {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.2vw, 1.25rem);
+    line-height: var(--rule);
+    color: var(--book-ink);
+  }
+  .note__page p + p {
+    margin-top: var(--rule);
+  }
+  .note__label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: var(--rule);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--book-annot);
+  }
+  .note__vow {
+    font-style: italic;
+    font-size: clamp(1.3rem, 2.8vw, 1.55rem) !important;
+  }
+  .note__sign {
+    position: relative;
+    display: inline-block;
+    margin-top: calc(var(--rule) * 0.75);
+  }
+  .note__name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    color: var(--book-annot);
+  }
+  .note__swash {
+    display: block;
+    width: 100%;
+    height: 1.1rem;
+    margin-top: -0.2rem;
+  }
+  .note__swash path {
+    fill: none;
+    stroke: var(--book-annot);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .note__swash path {
+        stroke-dasharray: 1;
+        animation: swash linear both;
+        animation-timeline: view();
+        animation-range: entry 30% cover 55%;
+      }
+    }
+  }
+  @keyframes swash {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Reading path */
+  .path {
+    margin-top: 3.5rem;
+  }
+  .path__title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+  }
+  .path__list {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+  @media (min-width: 40rem) {
+    .path__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .path__link {
+    display: grid;
+    gap: 0.1rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1.5px dashed color-mix(in srgb, var(--stitch) 60%, transparent);
+    border-radius: 0.9rem;
+    text-decoration: none;
+    transition:
+      border-color 0.25s ease,
+      background-color 0.25s ease,
+      transform 0.3s var(--ease-quill);
+  }
+  .path__link:hover {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--paper-raised);
+    transform: translateY(-2px);
+  }
+  .path__label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+  .path__text {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  /* Works Cited, formatted like the last page of the essay */
+  .cited {
+    padding: clamp(1.75rem, 5vw, 3.25rem);
+  }
+  .cited .eyebrow {
+    display: flex;
+  }
+  .cited__title {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-size: clamp(2rem, 4.4vw, 2.75rem);
+  }
+</style>

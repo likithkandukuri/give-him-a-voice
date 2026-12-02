@@ -1,0 +1,192 @@
+---
+/**
+ * A version card in its own material: a torn book page, a strip of film, or a blueprint.
+ * The heading holds the link; the whole card is clickable.
+ */
+import type { CreatureVersion } from '../data/versions';
+import { tornClip } from '../lib/torn';
+import InkBook from './art/InkBook.astro';
+import FilmPictogram from './art/FilmPictogram.astro';
+import RobotSchematic from './art/RobotSchematic.astro';
+
+interface Props {
+  version: CreatureVersion;
+  href: string;
+  class?: string;
+}
+
+const { version: v, href, class: className } = Astro.props;
+const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' }[v.id];
+const more = { novel: 'Turn the page', film: 'Roll the reel', robot: 'Open the drawing' }[v.id];
+const firstFrame = v.frames?.[0];
+---
+
+<div class:list={['vcard-wrap', `vcard-wrap--${v.id}`, v.id === 'novel' && 'torn-shadow', className]}>
+  <article
+    class:list={['vcard', `vcard--${v.id}`, skin]}
+    style={v.id === 'novel' ? `clip-path:${tornClip(23, { top: false, depth: 11 })}` : undefined}
+  >
+    {v.id === 'film' && <span class="grain" aria-hidden="true" />}
+    {v.id === 'film' && <span class="sprockets vcard__sprockets vcard__sprockets--top" aria-hidden="true" />}
+
+    <div class="vcard__art" aria-hidden="true">
+      {v.id === 'novel' && <InkBook />}
+      {v.id === 'film' && <FilmPictogram kind="bolt" />}
+      {v.id === 'robot' && <RobotSchematic labels={false} id="card-robot" />}
+    </div>
+
+    <div class="vcard__body">
+      <p class:list={['vcard__year', v.id === 'robot' && 'mono']}>{v.year}</p>
+      <h3 class="vcard__title">
+        <a href={href} class="vcard__link">{v.label}</a>
+      </h3>
+      <p class="vcard__voice">{v.voiceLine}</p>
+      {v.id === 'film' && firstFrame?.cite && <span class="timecode mt-1 self-start">{firstFrame.cite}</span>}
+      {v.id === 'robot' && <p class="bp-label">Status: in progress</p>}
+      <span class="vcard__more" aria-hidden="true">{more} →</span>
+    </div>
+
+    {v.id === 'film' && <span class="sprockets vcard__sprockets vcard__sprockets--bottom" aria-hidden="true" />}
+  </article>
+</div>
+
+<style>
+  .vcard-wrap {
+    display: flex;
+    transition: transform 0.5s var(--ease-quill);
+  }
+  .vcard-wrap--novel {
+    --tilt: -1deg;
+  }
+  .vcard-wrap--film {
+    --tilt: 0.6deg;
+  }
+  .vcard-wrap--robot {
+    --tilt: -0.4deg;
+  }
+  .vcard-wrap:hover,
+  .vcard-wrap:focus-within {
+    transform: translateY(-8px) rotate(var(--tilt));
+  }
+  .vcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border-radius: 1.1rem;
+  }
+  .vcard__art {
+    padding: 1.75rem 1.75rem 0;
+  }
+  .vcard__art > :global(svg) {
+    height: 8.5rem;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .vcard__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.5rem;
+    padding: 1.25rem 1.75rem 2rem;
+  }
+  .vcard__year {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .vcard__title {
+    font-size: 1.55rem;
+  }
+  .vcard__link {
+    text-decoration: none;
+  }
+  .vcard__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+  .vcard__link:focus-visible {
+    outline: none;
+  }
+  .vcard-wrap:has(.vcard__link:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 6px;
+    border-radius: 1.1rem;
+  }
+  .vcard__voice {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+  .vcard__more {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Book: torn bottom edge, red-brown ink */
+  .vcard--novel {
+    border-radius: 0.4rem;
+    padding-bottom: 0.5rem;
+  }
+  .vcard--novel .vcard__voice,
+  .vcard--novel .vcard__more {
+    color: var(--book-annot);
+  }
+  .vcard--novel .vcard__more {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1rem;
+  }
+
+  /* Film: sprocket strips, silver type */
+  .vcard--film {
+    border-radius: 0.5rem;
+  }
+  .vcard__sprockets {
+    position: relative;
+    display: block;
+  }
+  .vcard--film .vcard__art :global(svg) {
+    height: 7rem;
+  }
+  .vcard--film .vcard__more {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .vcard-wrap--film:hover .vcard__sprockets {
+    background-position: -26px 0;
+    transition: background-position 0.5s var(--ease-quill);
+  }
+
+  /* Blueprint: mono type, glowing on hover */
+  .vcard--robot {
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 0.4s ease;
+  }
+  .vcard-wrap--robot:hover .vcard--robot {
+    box-shadow: var(--shadow-lift);
+  }
+  .vcard--robot .vcard__year {
+    font-family: var(--font-mono);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--bp-glow);
+    text-shadow: 0 0 16px rgb(143 240 180 / 0.4);
+  }
+  .vcard--robot .vcard__more {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+</style>

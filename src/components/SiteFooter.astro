@@ -1,0 +1,104 @@
+---
+import SiteLogo from './SiteLogo.astro';
+import StitchDivider from './StitchDivider.astro';
+import { navigation, site } from '../data/site';
+
+const credit = [site.author, site.course, site.institution].filter(Boolean).join(' · ');
+---
+
+<footer class="site-footer">
+  <StitchDivider />
+  <div class="page-container site-footer__grid">
+    <div class="site-footer__intro">
+      <SiteLogo />
+      <p class="mt-4 max-w-sm text-[0.95rem] text-ink-muted">Frankenstein’s creature, speaking for himself.</p>
+    </div>
+
+    <nav aria-label="Footer">
+      <h2 class="site-footer__heading">Explore</h2>
+      <ul class="site-footer__list" role="list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="site-footer__link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="site-footer__heading">Source works</h2>
+      <ul class="site-footer__list text-[0.925rem] text-ink-muted" role="list">
+        <li>
+          Mary Shelley, <cite>Frankenstein</cite> (1818)
+        </li>
+        <li>
+          <cite>Frankenstein</cite>, dir. James Whale (1931)
+        </li>
+        <li>
+          <a href="/about#works-cited" class="text-link">Full Works Cited</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-container site-footer__base">
+    <p>
+      {credit ? `${credit} · ` : ''}{site.year}. A student project, not affiliated with Universal Pictures.
+    </p>
+    <a href="#top" class="text-link">Back to top</a>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: var(--paper-sunk);
+  }
+  .site-footer__grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3.5rem 2.5rem;
+  }
+  @media (min-width: 48rem) {
+    .site-footer__grid {
+      grid-template-columns: 1.6fr 1fr 1.3fr;
+      gap: 3rem;
+    }
+  }
+  .site-footer__heading {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+    margin-bottom: 1rem;
+  }
+  .site-footer__list {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .site-footer__link {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .site-footer__link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+/**
+ * A decorative surgical seam between sections. The vertical version joins one
+ * section to the next, like the stitches holding the creature together.
+ * Both sew themselves in as they scroll into view.
+ */
+interface Props {
+  vertical?: boolean;
+  class?: string;
+}
+const { vertical = false, class: className = '' } = Astro.props;
+---
+
+<div class:list={['stitch-divider', vertical && 'stitch-divider--vertical', className]} aria-hidden="true">
+  <span class="stitch-divider__seam" data-sew></span>
+</div>
+
+<style>
+  .stitch-divider {
+    position: relative;
+    height: 14px;
+    overflow: hidden;
+  }
+  .stitch-divider__seam {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 14px;
+    transform: translateY(-50%);
+    background:
+      linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat,
+      repeating-linear-gradient(100deg, transparent 0 14px, var(--stitch) 14px 16px, transparent 16px 30px) center / 100%
+        12px no-repeat;
+    opacity: 0.75;
+  }
+
+  .stitch-divider--vertical {
+    width: 18px;
+    height: clamp(3rem, 8vw, 5.5rem);
+    margin-inline: auto;
+  }
+  .stitch-divider--vertical .stitch-divider__seam {
+    inset: 0;
+    height: auto;
+    transform: none;
+    background:
+      linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat,
+      repeating-linear-gradient(170deg, transparent 0 10px, var(--stitch) 10px 12px, transparent 12px 20px) center / 16px
+        100% no-repeat;
+  }
+  /* Sews top to bottom rather than left to right. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .stitch-divider--vertical [data-sew] {
+        animation-name: sew-down;
+      }
+    }
+  }
+  @keyframes sew-down {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+</style>

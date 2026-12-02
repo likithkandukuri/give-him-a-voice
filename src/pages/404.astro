@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { navigation } from '../data/site';
+import { tornClip } from '../lib/torn';
+
+const clip = tornClip(404, { depth: 12, steps: 30 });
+---
+
+<BaseLayout title="Page not found" description="This page could not be found." noindex>
+  <section class="page-container section">
+    <div class="lost torn-shadow">
+      <div class="lost__page skin-book" style={`clip-path:${clip}`}>
+        <svg class="lost__seam" viewBox="0 0 600 120" aria-hidden="true">
+          <text x="300" y="98" class="lost__num">404</text>
+          <path class="lost__cut" d="M40 62 C160 50 300 74 420 58"></path>
+          <path class="lost__stitch" d="M70 46 L82 74 M110 44 L122 72 M150 46 L162 74 M190 50 L202 78 M230 52 L242 80"></path>
+          <path class="lost__stitch lost__stitch--loose" d="M270 54 L284 80"></path>
+          <!-- The thread left hanging where the work stopped -->
+          <path class="lost__thread" d="M420 58 C450 60 470 80 462 104 C458 114 466 118 474 116"></path>
+        </svg>
+        <p class="eyebrow justify-center">Error 404</p>
+        <h1 class="lost__title">This page was abandoned, like the creature.</h1>
+        <p class="lost__text">The address you followed leads nowhere. It may have moved, or it was never finished.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <Button href="/" arrow>Return home</Button>
+          <Button href="/talk" variant="secondary">Talk to the Creature</Button>
+        </div>
+      </div>
+    </div>
+    <nav aria-label="All pages" class="mt-12">
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2" role="list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a href={item.href} class="text-link">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    max-width: 46rem;
+    margin-inline: auto;
+    transform: rotate(-0.8deg);
+  }
+  .lost__page {
+    padding: clamp(2.5rem, 7vw, 4rem) clamp(1.5rem, 6vw, 3.5rem);
+    text-align: center;
+  }
+  .lost__seam {
+    display: block;
+    width: min(100%, 30rem);
+    margin: 0 auto 1.5rem;
+    overflow: visible;
+  }
+  .lost__num {
+    font-family: var(--font-display);
+    font-size: 120px;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    text-anchor: middle;
+    fill: var(--book-ink);
+    opacity: 0.9;
+  }
+  .lost__cut,
+  .lost__stitch,
+  .lost__thread {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .lost__cut {
+    stroke: var(--book-annot);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+  }
+  .lost__stitch {
+    stroke: var(--book-annot);
+    stroke-width: 3;
+  }
+  .lost__stitch--loose {
+    opacity: 0.6;
+  }
+  .lost__thread {
+    stroke: var(--book-annot);
+    stroke-width: 1.6;
+    transform-origin: 420px 58px;
+  }
+  .lost__title {
+    font-size: clamp(2rem, 5.5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .lost__text {
+    max-width: 34rem;
+    margin: 1rem auto 0;
+    font-size: 1.1rem;
+    color: var(--book-ink-soft);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lost__thread {
+      animation: dangle 3.4s ease-in-out infinite alternate;
+    }
+    .lost__stitch--loose {
+      transform-box: fill-box;
+      transform-origin: top;
+      animation: loosen 2.6s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes dangle {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes loosen {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(14deg);
+    }
+  }
+</style>

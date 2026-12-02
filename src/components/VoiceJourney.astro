@@ -1,0 +1,178 @@
+---
+/**
+ * "Silence to voice": one waveform told in three materials, stitched together.
+ * Ink on paper for the novel, a flat line on film for 1931, glowing levels on a blueprint for the robot.
+ */
+import { voiceJourney } from '../data/versions';
+import { inkWavePath, barHeights } from '../lib/waves';
+
+const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } as const;
+const wave = inkWavePath(300, 80, 4);
+const bars = barHeights(30, 21);
+---
+
+<ol class="vj" role="list">
+  {
+    voiceJourney.map((step) => (
+      <li class:list={['vj__panel', `vj__panel--${step.id}`, skin[step.id]]}>
+        {step.id === 'film' && <span class="grain" aria-hidden="true" />}
+        <p class:list={['vj__year', step.id === 'robot' ? 'bp-label' : 'eyebrow']}>{step.year}</p>
+
+        <div class="vj__wave" aria-hidden="true">
+          {step.id === 'novel' && (
+            <svg viewBox="0 0 300 80" preserveAspectRatio="none">
+              <path class="vj__ink" d={wave} pathLength="1" />
+            </svg>
+          )}
+          {step.id === 'film' && (
+            <svg viewBox="0 0 300 80" preserveAspectRatio="none" class="film-flicker">
+              <path class="vj__flat" d="M0 40 H300" />
+            </svg>
+          )}
+          {step.id === 'robot' && (
+            <div class="vj__bars">
+              {bars.map((h, i) => (
+                <span style={`--h:${h.toFixed(2)};--i:${i}`} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <h3 class="vj__state">{step.state}</h3>
+        <p class="vj__caption">{step.caption}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .vj {
+    display: grid;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-lift);
+  }
+  @media (min-width: 52rem) {
+    .vj {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .vj__panel {
+    position: relative;
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+  }
+  /* Seams where the three materials are stitched together */
+  .vj__panel + .vj__panel::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto 0;
+    height: 14px;
+    background:
+      linear-gradient(var(--brass), var(--brass)) center / 100% 1px no-repeat,
+      repeating-linear-gradient(100deg, transparent 0 12px, #d8b46a 12px 14px, transparent 14px 26px) center / 100% 12px
+        no-repeat;
+  }
+  @media (min-width: 52rem) {
+    .vj__panel + .vj__panel::before {
+      inset: 0 auto 0 0;
+      width: 14px;
+      height: auto;
+      background:
+        linear-gradient(var(--brass), var(--brass)) center / 1px 100% no-repeat,
+        repeating-linear-gradient(170deg, transparent 0 12px, #d8b46a 12px 14px, transparent 14px 26px) center / 12px
+          100% no-repeat;
+    }
+  }
+
+  .vj__wave {
+    display: flex;
+    align-items: center;
+    height: 5.5rem;
+    margin-block: 1.25rem 1rem;
+  }
+  .vj__wave svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .vj__ink {
+    fill: none;
+    stroke: var(--book-annot);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+  .vj__flat {
+    fill: none;
+    stroke: var(--film-silver);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .vj__bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    height: 100%;
+  }
+  .vj__bars span {
+    flex: 1;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--bp-glow);
+    box-shadow: 0 0 8px rgb(143 240 180 / 0.55);
+    transform: scaleY(var(--h));
+  }
+  .vj__state {
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+  }
+  .vj__panel--novel .vj__state {
+    font-style: italic;
+  }
+  .vj__panel--robot .vj__state {
+    font-family: var(--font-mono);
+    font-size: clamp(1.2rem, 2.4vw, 1.45rem);
+    font-weight: 600;
+    color: var(--bp-glow);
+    text-shadow: 0 0 14px rgb(143 240 180 / 0.4);
+  }
+  .vj__caption {
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+  }
+  .vj__panel--novel .vj__caption {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vj__ink {
+        stroke-dasharray: 1;
+        animation: vj-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 45%;
+      }
+    }
+    .vj__bars span {
+      animation: vj-level 0.8s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -0.11s);
+    }
+  }
+  @keyframes vj-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes vj-level {
+    from {
+      transform: scaleY(calc(var(--h) * 0.3));
+    }
+    to {
+      transform: scaleY(var(--h));
+    }
+  }
+</style>

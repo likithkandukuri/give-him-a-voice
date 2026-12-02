@@ -1,0 +1,99 @@
+---
+/** Small silver line drawings used inside film frames. Decorative. */
+interface Props {
+  kind: 'bolt' | 'flower' | 'torch';
+  class?: string;
+}
+const { kind, class: className } = Astro.props;
+---
+
+<svg class:list={['film-pic', `film-pic--${kind}`, className]} viewBox="0 0 120 80" aria-hidden="true">
+  {
+    kind === 'bolt' && (
+      <>
+        <path class="film-pic__bolt" d="M66 6 L44 42 H60 L50 74 L80 32 H63 L74 6 Z" />
+        <path class="film-pic__faint" d="M20 70 H100 M30 62 v8 M90 62 v8" />
+      </>
+    )
+  }
+  {
+    kind === 'flower' && (
+      <>
+        <g class="film-pic__flower">
+          <circle cx="60" cy="30" r="5" />
+          <circle cx="60" cy="19" r="6" />
+          <circle cx="70" cy="27" r="6" />
+          <circle cx="66" cy="39" r="6" />
+          <circle cx="54" cy="39" r="6" />
+          <circle cx="50" cy="27" r="6" />
+        </g>
+        <path class="film-pic__faint" d="M28 58 C44 52 76 52 92 58 M16 68 C40 60 80 60 104 68 M36 76 C50 72 70 72 84 76" />
+      </>
+    )
+  }
+  {
+    kind === 'torch' && (
+      <>
+        <path class="film-pic__line" d="M40 34 L34 76 M80 34 L86 76" />
+        <path class="film-pic__flame" d="M40 32 C32 24 36 14 42 6 C44 16 50 18 46 30 Z" />
+        <path class="film-pic__flame" d="M80 32 C72 24 76 14 82 6 C84 16 90 18 86 30 Z" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .film-pic {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .film-pic path,
+  .film-pic circle {
+    fill: none;
+    stroke: var(--film-silver);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .film-pic .film-pic__faint {
+    opacity: 0.45;
+  }
+  .film-pic .film-pic__bolt,
+  .film-pic .film-pic__flame {
+    fill: rgb(236 231 219 / 0.16);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .film-pic__bolt {
+      animation: bolt-flicker 4s steps(1) infinite;
+    }
+    .film-pic__flame {
+      transform-origin: 50% 100%;
+      transform-box: fill-box;
+      animation: flame 1.4s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes bolt-flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 0.35;
+    }
+    90% {
+      opacity: 1;
+    }
+    93% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes flame {
+    from {
+      transform: scaleY(0.88) skewX(-4deg);
+    }
+    to {
+      transform: scaleY(1) skewX(3deg);
+    }
+  }
+</style>

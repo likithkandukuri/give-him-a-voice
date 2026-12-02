@@ -1,0 +1,47 @@
+---
+import { headOutline, headDetails, seams } from '../lib/creatureArt';
+
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 40, class: className } = Astro.props;
+const forehead = seams[0];
+---
+
+<span class:list={['creature-avatar', className]} style={`--size:${size}px`} aria-hidden="true">
+  <svg viewBox="70 70 330 400" fill="none">
+    <path d={headOutline} stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d={headDetails.brow} stroke="currentColor" stroke-width="14" stroke-linecap="round"></path>
+    {forehead && <path d={forehead.line} stroke="var(--brass)" stroke-width="12" stroke-linecap="round" />}
+    <circle class="creature-avatar__eye" cx="322" cy="226" r="15"></circle>
+  </svg>
+</span>
+
+<style>
+  .creature-avatar {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    transition:
+      box-shadow 0.4s ease,
+      border-color 0.4s ease;
+  }
+  .creature-avatar svg {
+    width: 68%;
+    height: 68%;
+  }
+  .creature-avatar__eye {
+    fill: currentColor;
+    transition:
+      fill 0.4s ease,
+      filter 0.4s ease;
+  }
+</style>

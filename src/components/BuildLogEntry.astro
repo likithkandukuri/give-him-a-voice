@@ -1,0 +1,250 @@
+---
+/**
+ * One milestone as a node on a circuit trace (used inside a .skin-blueprint section).
+ * Completed nodes are lit; planned nodes stay dim until the work actually happens.
+ */
+import type { BuildEntry } from '../data/buildLog';
+import { statusLabels } from '../data/buildLog';
+
+interface Props {
+  entry: BuildEntry;
+  /** Position in the log, shown as a pin number. */
+  index: number;
+}
+
+const { entry, index } = Astro.props;
+
+const dateLabel = entry.date
+  ? new Date(`${entry.date}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  : null;
+
+const sections = [
+  { title: 'Notes', items: entry.notes },
+  { title: 'Obstacles', items: entry.obstacles },
+  { title: 'Lessons learned', items: entry.lessons },
+].filter((s) => s.items?.length);
+
+const badgeClass = {
+  complete: 'badge-complete',
+  'in-progress': 'badge-progress',
+  planned: 'badge-planned',
+}[entry.status];
+---
+
+<li class:list={['entry', `entry--${entry.status}`]} id={`log-${entry.id}`}>
+  <span class="entry__trace" aria-hidden="true"></span>
+  <span class="entry__node" aria-hidden="true"></span>
+  <article class="entry__card">
+    <div class="entry__meta">
+      <span class="entry__pin mono" aria-hidden="true">N{String(index + 1).padStart(2, '0')}</span>
+      <span class:list={['badge badge-dot', badgeClass]}>{statusLabels[entry.status]}</span>
+      <span class="entry__category mono">{entry.category}</span>
+      {dateLabel ? <time datetime={entry.date}>{dateLabel}</time> : <span class="entry__date-tbd">Not yet dated</span>}
+    </div>
+    <h3 class="entry__title">{entry.title}</h3>
+    <p class="entry__summary">{entry.summary}</p>
+
+    {
+      sections.map((section) => (
+        <div class="entry__section">
+          <h4>{section.title}</h4>
+          <ul role="list">
+            {section.items?.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    {
+      entry.media?.length ? (
+        <div class="entry__media">
+          {entry.media.map((m) => (
+            <figure>
+              {m.type === 'image' ? (
+                <img src={m.src} alt={m.alt} loading="lazy" decoding="async" />
+              ) : (
+                <video src={m.src} controls preload="metadata" aria-label={m.alt} />
+              )}
+              {m.caption && <figcaption>{m.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      ) : null
+    }
+  </article>
+</li>
+
+<style>
+  .entry {
+    position: relative;
+    padding-left: 2.75rem;
+  }
+  /* The trace runs from this node down to the next one. */
+  .entry__trace {
+    position: absolute;
+    left: calc(0.6rem - 1px);
+    top: 1.9rem;
+    bottom: -1.9rem;
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 11px);
+  }
+  .entry:last-child .entry__trace {
+    display: none;
+  }
+  .entry--complete .entry__trace {
+    background: var(--bp-glow);
+    box-shadow: 0 0 8px rgb(143 240 180 / 0.7);
+  }
+  /* A pulse of current travelling along a lit trace */
+  .entry--complete .entry__trace::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 10px 3px var(--bp-glow);
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  .entry__node {
+    position: absolute;
+    left: 0;
+    top: 1.3rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 999px;
+    border: 2px dashed var(--line-strong);
+    background: var(--bp-bg);
+  }
+  .entry--complete .entry__node {
+    border: 2px solid var(--bp-glow);
+    background: var(--bp-glow);
+    box-shadow:
+      0 0 0 4px rgb(143 240 180 / 0.18),
+      0 0 16px rgb(143 240 180 / 0.8);
+  }
+  .entry--in-progress .entry__node {
+    border: 2px solid var(--brass);
+    background: var(--brass-soft);
+  }
+
+  .entry__card {
+    padding: 1.3rem 1.4rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.9rem;
+    background: rgb(8 19 14 / 0.55);
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .entry__card:hover {
+    border-color: var(--bp-line);
+  }
+  .entry--complete .entry__card {
+    border: 1px solid rgb(143 240 180 / 0.45);
+    background: var(--bp-bg-raised);
+    box-shadow:
+      0 0 0 1px rgb(143 240 180 / 0.08),
+      0 0 30px -10px rgb(143 240 180 / 0.45);
+  }
+  .entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  .entry__pin {
+    font-size: 0.72rem;
+    color: var(--bp-glow);
+  }
+  .entry--planned .entry__pin {
+    color: var(--bp-muted);
+  }
+  .entry__category {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .entry__date-tbd {
+    font-style: italic;
+  }
+  .entry__title {
+    margin-top: 0.7rem;
+    font-size: 1.3rem;
+  }
+  .entry__summary {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+  }
+  .entry__section {
+    margin-top: 1rem;
+  }
+  .entry__section h4 {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+  }
+  .entry__section ul {
+    margin-top: 0.35rem;
+    display: grid;
+    gap: 0.3rem;
+    padding-left: 1.1rem;
+    list-style: '— ';
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .entry__media {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .entry__media img,
+  .entry__media video {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.6rem;
+    border: 1px solid var(--line);
+  }
+  .entry__media figcaption {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .entry--complete .entry__trace::after {
+      animation: current 2.4s ease-in-out infinite;
+    }
+    .entry--complete .entry__node {
+      animation: glow-pulse 2.8s ease-in-out infinite;
+    }
+  }
+  @keyframes current {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      top: calc(100% - 6px);
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,148 @@
+---
+/** A dictionary-style definition card with a small line illustration. */
+interface Props {
+  term: string;
+  pronunciation: string;
+  definition: string;
+  /** A supporting line, e.g. from the essay. */
+  example?: string;
+  exampleLabel?: string;
+  icon: 'embodiment' | 'interface';
+  headingLevel?: 2 | 3;
+}
+
+const { term, pronunciation, definition, example, exampleLabel, icon, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<article class="concept card card-stitched card-interactive" data-reveal>
+  <svg class="concept__icon" viewBox="0 0 160 90" aria-hidden="true">
+    {
+      icon === 'embodiment' ? (
+        <>
+          {/* An eye judging a stitched head */}
+          <path class="ci-line" d="M8 45 C20 28 44 28 56 45 C44 62 20 62 8 45 Z" pathLength="1" />
+          <circle class="ci-ink" cx="32" cy="45" r="7" />
+          <path class="ci-dash" d="M62 45 H96" />
+          <path class="ci-line" d="M112 78 C112 66 110 58 106 52 C100 46 98 34 104 24 C110 14 124 12 134 16 C144 20 148 30 146 40 C152 44 150 50 144 52 C146 60 140 66 132 66 C130 70 130 74 132 78" pathLength="1" />
+          <path class="ci-stitch" d="M108 28 C118 24 130 24 140 28 M112 22 l2 10 M122 20 l2 10 M132 21 l2 10" />
+        </>
+      ) : (
+        <>
+          {/* A person and a made thing, connected by a stitched line and a voice */}
+          <circle class="ci-line" cx="26" cy="32" r="13" pathLength="1" />
+          <path class="ci-line" d="M6 78 C8 58 44 58 46 78" pathLength="1" />
+          <rect class="ci-line" x="112" y="18" width="38" height="32" rx="7" pathLength="1" />
+          <circle class="ci-ink" cx="124" cy="34" r="3.5" />
+          <circle class="ci-ink" cx="138" cy="34" r="3.5" />
+          <path class="ci-line" d="M118 78 V60 H144 V78 M131 50 V60" pathLength="1" />
+          <path class="ci-dash" d="M52 44 C70 30 92 30 106 40" />
+          <path class="ci-voice" d="M94 56 C90 60 90 66 94 70 M86 52 C80 59 80 67 86 74" />
+        </>
+      )
+    }
+  </svg>
+  <Heading class="concept__term">{term}</Heading>
+  <p class="concept__pron">{pronunciation}</p>
+  <p class="concept__def">{definition}</p>
+  {
+    example && (
+      <p class="concept__example">
+        {exampleLabel && <span class="concept__label">{exampleLabel}</span>}
+        {example}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .concept {
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+  }
+  .concept__icon {
+    display: block;
+    width: 9rem;
+    height: auto;
+    margin-bottom: 1.25rem;
+    overflow: visible;
+  }
+  .ci-line,
+  .ci-dash,
+  .ci-stitch,
+  .ci-voice {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ci-line {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .ci-ink {
+    fill: var(--accent);
+  }
+  .ci-dash {
+    stroke: var(--stitch);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .ci-stitch,
+  .ci-voice {
+    stroke: var(--brass);
+    stroke-width: 2;
+  }
+  .concept__term {
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 400;
+  }
+  .concept__pron {
+    margin-top: 0.15rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--brass-text);
+  }
+  .concept__def {
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .concept__example {
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.97rem;
+    color: var(--ink-soft);
+  }
+  .concept__label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .ci-line {
+        stroke-dasharray: 1;
+        animation: ci-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 35%;
+      }
+    }
+    .ci-dash {
+      animation: trace-flow 2.4s linear infinite;
+    }
+  }
+  @keyframes ci-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

@@ -1,0 +1,287 @@
+---
+/**
+ * A two-way toggle comparing what you see with what you hear in each version.
+ * Built on native radio buttons and CSS :has(), so it needs no JavaScript.
+ */
+import { versions, seeHear } from '../data/versions';
+import { inkWavePath, barHeights } from '../lib/waves';
+import RobotSchematic from './art/RobotSchematic.astro';
+
+const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } as const;
+const wave = inkWavePath(240, 60, 9);
+const bars = barHeights(22, 13);
+---
+
+<div class="sh">
+  <fieldset class="sh__toggle">
+    <legend class="sr-only">Compare the three versions by</legend>
+    <input type="radio" name="see-hear" id="sh-see" value="see" checked />
+    <label for="sh-see">
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"
+        ></circle></svg
+      >
+      What you see
+    </label>
+    <input type="radio" name="see-hear" id="sh-hear" value="hear" />
+    <label for="sh-hear">
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"></path></svg
+      >
+      What you hear
+    </label>
+  </fieldset>
+
+  <ul class="sh__grid" role="list">
+    {
+      versions.map((v) => (
+        <li class:list={['sh__item', `sh__item--${v.id}`, skin[v.id]]}>
+          {v.id === 'film' && <span class="grain" aria-hidden="true" />}
+          <p class:list={['sh__year', v.id === 'robot' ? 'bp-label' : 'eyebrow']}>
+            {v.year} · {v.label}
+          </p>
+
+          <div class="sh__see">
+            <div class="sh__visual" aria-hidden="true">
+              {v.id === 'novel' && (
+                <svg viewBox="0 0 120 90" class="sh__svg">
+                  <path class="sh-page" d="M30 8 H82 L94 20 V84 H30 Z M82 8 V20 H94" />
+                  <path class="sh-lines" d="M40 32 H84 M40 44 H84 M40 56 H76 M40 68 H84" />
+                  <text x="62" y="62" class="sh-q">?</text>
+                </svg>
+              )}
+              {v.id === 'film' && (
+                <svg viewBox="0 0 120 90" class="sh__svg">
+                  <path class="sh-film" d="M42 10 H78 V20 H42 Z M42 20 V54 Q60 66 78 54 V20" />
+                  <path class="sh-film" d="M46 32 H74 M52 46 H68 M36 58 h6 M78 58 h6" />
+                  <path class="sh-film" d="M14 88 Q24 66 46 62 H74 Q96 66 106 88" />
+                </svg>
+              )}
+              {v.id === 'robot' && <RobotSchematic labels={false} id="sh-robot" class="sh__robot" />}
+            </div>
+            <p class="sh__text">{seeHear[v.id].see}</p>
+          </div>
+
+          <div class="sh__hear">
+            <div class="sh__visual" aria-hidden="true">
+              {v.id === 'novel' && (
+                <svg viewBox="0 0 240 60" class="sh__svg sh__svg--wide">
+                  <path class="sh-ink" d={wave} />
+                </svg>
+              )}
+              {v.id === 'film' && (
+                <svg viewBox="0 0 240 60" class="sh__svg sh__svg--wide">
+                  <path class="sh-flat" d="M0 30 H240" />
+                </svg>
+              )}
+              {v.id === 'robot' && (
+                <div class="sh__bars">
+                  {bars.map((h, i) => (
+                    <span style={`--h:${h.toFixed(2)};--i:${i}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+            <p class="sh__text">{seeHear[v.id].hear}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .sh__toggle {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper-sunk);
+  }
+  .sh__toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .sh__toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .sh__toggle svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .sh__toggle input:checked + label {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: var(--shadow-card);
+  }
+  .sh__toggle input:focus-visible + label {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .sh__grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .sh__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .sh__item {
+    position: relative;
+    padding: 1.25rem 1.25rem 1.4rem;
+    border-radius: 1rem;
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-card);
+  }
+  .sh__visual {
+    display: grid;
+    place-items: center;
+    height: 7.5rem;
+    margin-block: 0.75rem;
+  }
+  .sh__visual > .sh__svg,
+  .sh__visual > :global(.sh__robot) {
+    width: auto;
+    max-width: 100%;
+    height: 7.5rem;
+    overflow: visible;
+  }
+  .sh__visual > .sh__svg--wide {
+    width: 100%;
+    height: 4rem;
+  }
+  .sh__text {
+    font-size: 0.98rem;
+    color: var(--ink);
+  }
+  .sh__item--novel .sh__text {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+  }
+  .sh__item--robot .sh__text {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+  }
+
+  .sh-page,
+  .sh-lines,
+  .sh-film,
+  .sh-ink,
+  .sh-flat {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sh-page {
+    stroke: var(--book-ink);
+    stroke-width: 1.8;
+  }
+  .sh-lines {
+    stroke: var(--book-ink-soft);
+    stroke-width: 1.3;
+    opacity: 0.4;
+  }
+  .sh-q {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-style: italic;
+    fill: var(--book-annot);
+    text-anchor: middle;
+  }
+  .sh-film {
+    stroke: var(--film-silver);
+    stroke-width: 2.2;
+  }
+  .sh-ink {
+    stroke: var(--book-annot);
+    stroke-width: 2;
+  }
+  .sh-flat {
+    stroke: var(--film-silver);
+    stroke-width: 2;
+    opacity: 0.8;
+  }
+  .sh__bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 4rem;
+    width: 100%;
+  }
+  .sh__bars span {
+    flex: 1;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--bp-glow);
+    box-shadow: 0 0 6px rgb(143 240 180 / 0.6);
+    transform: scaleY(var(--h));
+  }
+
+  /* The toggle: "see" by default, "hear" when chosen */
+  .sh__hear {
+    display: none;
+  }
+  .sh:has(#sh-hear:checked) .sh__see {
+    display: none;
+  }
+  .sh:has(#sh-hear:checked) .sh__hear {
+    display: block;
+  }
+  /* Browsers without :has() show both views and hide the toggle. */
+  @supports not selector(:has(*)) {
+    .sh__toggle {
+      display: none;
+    }
+    .sh__hear {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sh:has(#sh-hear:checked) .sh__bars span {
+      animation: level 0.9s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -0.13s);
+    }
+    .sh:has(#sh-hear:checked) .sh-ink {
+      stroke-dasharray: 1400;
+      animation: ink-draw 1.6s var(--ease-quill) both;
+    }
+  }
+  @keyframes level {
+    from {
+      transform: scaleY(calc(var(--h) * 0.35));
+    }
+    to {
+      transform: scaleY(var(--h));
+    }
+  }
+  @keyframes ink-draw {
+    from {
+      stroke-dashoffset: 1400;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

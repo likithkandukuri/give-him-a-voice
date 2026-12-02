@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'secondary' | 'ghost';
+type Size = 'md' | 'sm';
+
+type Props = {
+  variant?: Variant;
+  size?: Size;
+  /** Renders an arrow after the label, for links that move the visitor forward. */
+  arrow?: boolean;
+  class?: string;
+} & (
+  | ({ href: string } & Omit<HTMLAttributes<'a'>, 'href' | 'class'>)
+  | ({ href?: undefined } & Omit<HTMLAttributes<'button'>, 'class'>)
+);
+
+const { variant = 'primary', size = 'md', arrow = false, class: className, href, ...rest } = Astro.props;
+const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', className];
+---
+
+{
+  href ? (
+    <a href={href} class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
+      <slot />
+      {arrow && <span aria-hidden="true">→</span>}
+    </a>
+  ) : (
+    <button type="button" class:list={classes} {...(rest as HTMLAttributes<'button'>)}>
+      <slot />
+      {arrow && <span aria-hidden="true">→</span>}
+    </button>
+  )
+}

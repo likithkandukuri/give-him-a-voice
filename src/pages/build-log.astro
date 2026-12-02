@@ -1,0 +1,524 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import BuildLogEntry from '../components/BuildLogEntry.astro';
+import StitchDivider from '../components/StitchDivider.astro';
+import RobotSchematic from '../components/art/RobotSchematic.astro';
+import {
+  buildEntries,
+  buildComponents,
+  statusLabels,
+  componentStatusLabels,
+  type BuildStatus,
+  type BuildComponent,
+  type ComponentStatus,
+} from '../data/buildLog';
+
+const counts = buildEntries.reduce(
+  (acc, e) => ({ ...acc, [e.status]: acc[e.status] + 1 }),
+  { complete: 0, 'in-progress': 0, planned: 0 } as Record<BuildStatus, number>,
+);
+const total = buildEntries.length;
+const media = buildEntries.flatMap((e) => e.media ?? []);
+const photos = media.filter((m) => m.type === 'image');
+const videos = media.filter((m) => m.type === 'video');
+const reflections = buildEntries.filter((e) => e.obstacles?.length || e.lessons?.length);
+
+const badgeClass = { complete: 'badge-complete', 'in-progress': 'badge-progress', planned: 'badge-planned' } as const;
+const partBadge: Record<ComponentStatus, string> = {
+  working: 'badge-complete',
+  'in-progress': 'badge-progress',
+  planned: 'badge-planned',
+};
+
+/* 24×24 line icons, one per part */
+const partIcons: Record<BuildComponent['id'], string> = {
+  pi: 'M6 6h12v12H6zM9 9h6v6H9zM9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3',
+  mic: 'M9 3h6v10a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7',
+  speaker: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  chassis: 'M3 13h18v3H3zM6 13V9h12v4M7 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  driver: 'M5 7h14v10H5zM8 10h3v4H8zM13 10h3M13 12h3M13 14h3M8 4v3M16 4v3M8 17v3M16 17v3',
+  battery: 'M3 8h16v8H3zM19 10.5h2v3h-2M6.5 12h4M8.5 10v4',
+  body: 'M5 5h14v14H5zM5 12h14M8 10.5v3M11 10.5v3M14 10.5v3M17 10.5v3',
+};
+
+const flow: { step: string; detail: string; where: string; dim?: boolean }[] = [
+  { step: 'Visitor', detail: 'Asks a question out loud.', where: 'In the room' },
+  { step: 'Mic → Pi', detail: 'The Pi records the question.', where: 'On the robot' },
+  { step: 'Secure server', detail: 'Checks the request and keeps the AI key secret.', where: 'Online' },
+  { step: 'AI voice', detail: 'Google Gemini writes the creature’s reply.', where: 'Online' },
+  { step: 'Speaker', detail: 'Says the reply out loud.', where: 'On the robot' },
+];
+---
+
+<BaseLayout title="Build Log" description="Progress on a stitched-together Frankenstein robot on wheels that talks back.">
+  <!-- Intro and progress -->
+  <section class="page-container pt-12 pb-14 sm:pt-16">
+    <div class="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-end">
+      <SectionHeading level={1} eyebrow="Laboratory notebook" title="Build Log">
+        <p>I am building my own creature, a robot on wheels with a speaker connected to AI so it can talk back.</p>
+        <p class="mt-3 text-base">This log tracks every step. Lit nodes are finished. Dim ones are still planned.</p>
+      </SectionHeading>
+
+      <div class="meter skin-blueprint" aria-label="Build progress">
+        <p class="bp-label">Build progress</p>
+        <p class="meter__count mono">
+          {counts.complete}<span>/{total}</span>
+          <span class="meter__unit">milestones complete</span>
+        </p>
+        <div class="meter__cells" aria-hidden="true">
+          {buildEntries.map((e) => <span class:list={['meter__cell', `meter__cell--${e.status}`]} />)}
+        </div>
+        <ul class="meter__legend" role="list" aria-label="Status key">
+          {
+            (Object.keys(statusLabels) as BuildStatus[]).map((s) => (
+              <li>
+                <span class:list={['badge badge-dot', badgeClass[s]]}>{statusLabels[s]}</span>
+                <span class="mono text-sm">{counts[s]}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="lab skin-blueprint">
+    <!-- Parts -->
+    <section class="section" aria-labelledby="parts-heading">
+      <div class="page-container">
+        <SectionHeading id="parts-heading" eyebrow="Anatomy" title="Every part is a body part">
+          <p>The robot is stitched together from parts, like the creature.</p>
+        </SectionHeading>
+        <div class="mt-12 grid gap-10 xl:grid-cols-[26rem_1fr] xl:items-start">
+          <div class="lab__drawing">
+            <RobotSchematic id="log-schematic" />
+          </div>
+          <ul class="grid gap-4 sm:grid-cols-2" role="list">
+            {
+              buildComponents.map((part, i) => (
+                <li class="part" data-reveal>
+                  <div class="part__top">
+                    <span class="bp-label">Part {String(i + 1).padStart(2, '0')}</span>
+                    <span class:list={['badge badge-dot', partBadge[part.status]]}>{componentStatusLabels[part.status]}</span>
+                  </div>
+                  <div class="part__main">
+                    <svg viewBox="0 0 24 24" class="part__icon glow" aria-hidden="true">
+                      <path d={partIcons[part.id]} />
+                    </svg>
+                    <div>
+                      <h3 class="part__name">{part.name}</h3>
+                      <p class="part__map mono">
+                        <span aria-hidden="true">→ </span>
+                        <span class="sr-only">Stands for the creature’s </span>
+                        {part.metaphor}
+                      </p>
+                    </div>
+                  </div>
+                  <p class="part__role">{part.role}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <StitchDivider />
+
+    <!-- Signal flow -->
+    <section class="section" aria-labelledby="flow-heading">
+      <div class="page-container">
+        <SectionHeading id="flow-heading" eyebrow="The plan" title="How a question becomes his voice" />
+        <ol class="flow mt-12" role="list">
+          {
+            flow.map((node, i) => (
+              <li class:list={['flow__node', node.dim && 'flow__node--dim']} data-reveal>
+                <span class="flow__num mono" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <p class="flow__where bp-label">{node.where}</p>
+                <h3 class="flow__step">{node.step}</h3>
+                <p class="flow__detail">{node.detail}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <StitchDivider />
+
+    <!-- Timeline -->
+    <section class="section" aria-labelledby="timeline-heading">
+      <div class="page-container max-w-4xl">
+        <SectionHeading id="timeline-heading" eyebrow="Timeline" title="Step by step" />
+        <ol class="timeline mt-12" role="list">
+          {buildEntries.map((entry, i) => <BuildLogEntry entry={entry} index={i} />)}
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <!-- Media -->
+  <section class="section" aria-labelledby="media-heading">
+    <div class="page-container">
+      <SectionHeading id="media-heading" eyebrow="Documentation" title="Photos and video" />
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        {
+          photos.length ? (
+            <div class="gallery">
+              {photos.map((p) => (
+                <figure>
+                  <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+                  {p.caption && <figcaption>{p.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div class="nosignal skin-blueprint">
+              <p class="nosignal__tag bp-label">CAM 01 · No signal</p>
+              <h3 class="nosignal__title">No build photos yet</h3>
+              <p>They’ll appear here as the robot takes shape.</p>
+            </div>
+          )
+        }
+        {
+          videos.length ? (
+            <div class="gallery">
+              {videos.map((v) => (
+                <figure>
+                  <video src={v.src} controls preload="metadata" aria-label={v.alt} />
+                  {v.caption && <figcaption>{v.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div class="nosignal skin-blueprint">
+              <p class="nosignal__tag bp-label">CAM 02 · No signal</p>
+              <h3 class="nosignal__title">No test footage yet</h3>
+              <p>Clips will follow the first listening, speaking, and driving tests.</p>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Reflections: shown once an entry records obstacles or lessons -->
+  {
+    reflections.length > 0 && (
+      <section class="section pt-0" aria-labelledby="reflect-heading">
+        <div class="page-container">
+          <SectionHeading id="reflect-heading" eyebrow="Field notes" title="Obstacles and lessons" />
+          <ul class="mt-10 grid gap-5 md:grid-cols-2" role="list">
+            {reflections.map((e) => (
+              <li class="card p-6">
+                <h3 class="text-xl">{e.title}</h3>
+                {e.obstacles?.length ? (
+                  <p class="mt-3 text-ink-soft">
+                    <strong>Obstacles:</strong> {e.obstacles.join(' ')}
+                  </p>
+                ) : null}
+                {e.lessons?.length ? (
+                  <p class="mt-3 text-ink-soft">
+                    <strong>Lessons:</strong> {e.lessons.join(' ')}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Progress meter */
+  .meter {
+    padding: 1.6rem;
+    border-radius: 1.1rem;
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow-lift);
+  }
+  .meter__count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    margin-top: 0.75rem;
+    font-size: 3rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--bp-glow);
+    text-shadow: 0 0 18px rgb(143 240 180 / 0.45);
+  }
+  .meter__count > span:first-child {
+    color: var(--bp-muted);
+    font-size: 1.6rem;
+    text-shadow: none;
+  }
+  .meter__unit {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--bp-muted);
+    text-shadow: none;
+  }
+  .meter__cells {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+  }
+  .meter__cell {
+    height: 0.8rem;
+    border-radius: 3px;
+    border: 1px dashed var(--line-strong);
+  }
+  .meter__cell--complete {
+    border: none;
+    background: var(--bp-glow);
+    box-shadow: 0 0 10px rgb(143 240 180 / 0.7);
+  }
+  .meter__cell--in-progress {
+    border-color: var(--brass);
+    background: var(--brass-soft);
+  }
+  .meter__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    margin-top: 1.1rem;
+  }
+  .meter__legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  /* The dark lab */
+  .lab {
+    border-block: 1px solid var(--line-strong);
+  }
+  .lab__drawing {
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: rgb(8 19 14 / 0.6);
+  }
+  @media (min-width: 80rem) {
+    .lab__drawing {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .part {
+    padding: 1.25rem 1.3rem 1.35rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: rgb(13 29 22 / 0.85);
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease,
+      transform 0.3s var(--ease-quill);
+  }
+  .part:hover {
+    transform: translateY(-3px);
+    border-color: var(--bp-line);
+    box-shadow: var(--shadow-lift);
+  }
+  .part__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .part__main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+  .part__icon {
+    width: 2.4rem;
+    height: 2.4rem;
+    flex-shrink: 0;
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    fill: none;
+    stroke: var(--bp-glow);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .part__name {
+    font-size: 1.2rem;
+  }
+  .part__map {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brass-text);
+  }
+  .part__role {
+    margin-top: 0.7rem;
+    font-size: 0.93rem;
+    color: var(--ink-soft);
+  }
+
+  /* Signal flow with current running between steps */
+  .flow {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2rem;
+    }
+  }
+  .flow__node {
+    position: relative;
+    padding: 1.2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.9rem;
+    background: rgb(13 29 22 / 0.9);
+  }
+  .flow__node--dim {
+    border-style: dashed;
+    background: transparent;
+  }
+  .flow__node:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.9rem;
+    bottom: -1.5rem;
+    width: 2px;
+    height: 1.5rem;
+    background: repeating-linear-gradient(180deg, var(--bp-glow) 0 5px, transparent 5px 9px);
+    background-size: 2px 18px;
+    filter: drop-shadow(0 0 3px rgb(143 240 180 / 0.8));
+  }
+  @media (min-width: 64rem) {
+    .flow__node:not(:last-child)::after {
+      left: auto;
+      right: -2rem;
+      top: 1.75rem;
+      bottom: auto;
+      width: 2rem;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, var(--bp-glow) 0 5px, transparent 5px 9px);
+      background-size: 18px 2px;
+    }
+  }
+  .flow__num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 999px;
+    background: var(--bp-glow);
+    color: var(--bp-bg);
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 0 12px rgb(143 240 180 / 0.6);
+  }
+  .flow__node--dim .flow__num {
+    background: transparent;
+    border: 1px dashed var(--bp-muted);
+    color: var(--bp-muted);
+    box-shadow: none;
+  }
+  .flow__where {
+    margin-top: 0.8rem;
+    color: var(--brass-text);
+  }
+  .flow__step {
+    margin-top: 0.3rem;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+  .flow__detail {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow__node:not(:last-child)::after {
+      animation: flow-down 0.9s linear infinite;
+    }
+    @media (min-width: 64rem) {
+      .flow__node:not(:last-child)::after {
+        animation-name: flow-right;
+      }
+    }
+  }
+  @keyframes flow-down {
+    to {
+      background-position: 0 18px;
+    }
+  }
+  @keyframes flow-right {
+    to {
+      background-position: 18px 0;
+    }
+  }
+
+  .timeline {
+    display: grid;
+    gap: 1.9rem;
+  }
+
+  /* Empty camera feeds */
+  .nosignal {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 5vw, 3rem) 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--line-strong);
+    text-align: center;
+  }
+  .nosignal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgb(143 240 180 / 0.05) 0 2px, transparent 2px 5px);
+  }
+  .nosignal__tag {
+    color: #f2a899;
+  }
+  .nosignal__title {
+    margin-top: 0.75rem;
+    font-size: 1.35rem;
+  }
+  .nosignal p:last-child {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .gallery {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+  .gallery img,
+  .gallery video {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+  }
+  .gallery figcaption {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+/** An ink sketch of an open book with a voice rising from its pages. Decorative. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['ink-book', className]} viewBox="0 0 200 150" aria-hidden="true">
+  <g class="ink-book__voice">
+    <path d="M86 46 C80 36 80 24 86 14" style="--i:0"></path>
+    <path d="M100 44 C100 30 100 20 100 6" style="--i:1"></path>
+    <path d="M114 46 C120 36 120 24 114 14" style="--i:2"></path>
+  </g>
+  <path class="ink-book__page" d="M100 62 C80 52 50 50 20 58 L20 132 C50 124 80 126 100 136 Z"></path>
+  <path class="ink-book__page" d="M100 62 C120 52 150 50 180 58 L180 132 C150 124 120 126 100 136 Z"></path>
+  <path class="ink-book__line" d="M100 62 V136"></path>
+  <path
+    class="ink-book__text"
+    d="M32 74 C46 70 62 70 88 74 M32 86 C50 82 66 82 88 86 M32 98 C46 94 62 94 80 98 M32 110 C50 106 66 106 88 110 M112 74 C130 70 150 70 168 74 M112 86 C126 82 146 82 168 86 M112 98 C130 94 150 94 168 98 M112 110 C124 106 140 106 152 110"
+  ></path>
+  <!-- A stitched spine -->
+  <path class="ink-book__stitch" d="M95 72 l10 4 M95 88 l10 4 M95 104 l10 4 M95 120 l10 4"></path>
+</svg>
+
+<style>
+  .ink-book {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ink-book path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ink-book__page {
+    stroke: var(--book-ink);
+    stroke-width: 2;
+    fill: color-mix(in srgb, var(--book-paper) 60%, white 12%) !important;
+  }
+  .ink-book__line {
+    stroke: var(--book-ink);
+    stroke-width: 1.4;
+  }
+  .ink-book__text {
+    stroke: var(--book-ink-soft);
+    stroke-width: 1.3;
+    opacity: 0.55;
+  }
+  .ink-book__stitch,
+  .ink-book__voice path {
+    stroke: var(--book-annot);
+    stroke-width: 2;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ink-book__voice path {
+      animation: ink-voice 2.6s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.25s);
+    }
+  }
+  @keyframes ink-voice {
+    0% {
+      opacity: 0.2;
+      transform: translateY(4px);
+    }
+    45% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

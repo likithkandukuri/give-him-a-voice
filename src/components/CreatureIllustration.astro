@@ -1,0 +1,337 @@
+---
+import { headOutline, headDetails, seams, voiceWaves } from '../lib/creatureArt';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['plate', className]}>
+  <div class="plate__frame notebook-grid">
+    <svg class="plate__art" viewBox="0 0 540 560" role="img" aria-labelledby="plate-title">
+      <title id="plate-title">
+        A notebook sketch of the creature’s profile, crossed by stitched seams, with a glowing eye and sound waves
+        rising from his mouth.
+      </title>
+      <defs>
+        <radialGradient id="eye-glow">
+          <stop offset="0" stop-color="#f6d488" stop-opacity="0.95"></stop>
+          <stop offset="0.45" stop-color="#e2a948" stop-opacity="0.45"></stop>
+          <stop offset="1" stop-color="#e2a948" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+
+      <!-- Lightning in the distance -->
+      <path class="art-bolt" d="M470 20 L438 92 H462 L430 170 L492 76 H466 L494 20 Z"></path>
+
+      <!-- Soft ground behind the head -->
+      <path d={`${headOutline} L150 520 Z`} class="art-fill"></path>
+
+      <!-- A faint second pass gives the line a hand-drawn quality -->
+      <path d={headOutline} class="art-line art-line--ghost" transform="translate(3 2)"></path>
+      <path d={headOutline} class="art-line art-draw" pathLength="1"></path>
+
+      <path d={headDetails.ear} class="art-line art-line--thin art-draw art-draw--late" pathLength="1"></path>
+      <path d={headDetails.brow} class="art-line art-draw art-draw--late" pathLength="1"></path>
+      <path d={headDetails.eye} class="art-line art-line--thin art-draw art-draw--late" pathLength="1"></path>
+      <path d={headDetails.jaw} class="art-line art-line--faint"></path>
+      <path d={headDetails.mouth} class="art-line art-line--thin"></path>
+
+      <!-- The eye lights up -->
+      <circle cx="324" cy="221" r="30" class="art-eye-glow" fill="url(#eye-glow)"></circle>
+      <circle cx="324" cy="221" r="3.8" class="art-pupil"></circle>
+
+      {
+        seams.map((seam, i) => (
+          <g class="art-seam" style={`--s:${i}`}>
+            <path d={seam.line} pathLength="1" class="art-sew" />
+            <path d={seam.stitches} pathLength="1" class="art-seam__stitch art-sew" />
+          </g>
+        ))
+      }
+
+      <g class="art-voice">
+        {voiceWaves.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+      </g>
+
+      <!-- Annotations -->
+      <g class="art-notes" aria-hidden="true">
+        <text x="24" y="42" class="art-notes__title">Fig. I — the speaking creature</text>
+        <path d="M30 56 H250" class="art-rule"></path>
+
+        <path d="M96 108 L172 158" class="art-leader"></path>
+        <circle cx="172" cy="158" r="3" class="art-dot"></circle>
+        <text x="24" y="98">i. stitched from many</text>
+
+        <path d="M340 216 L404 150" class="art-leader"></path>
+        <circle cx="340" cy="216" r="3" class="art-dot"></circle>
+        <text x="368" y="140">ii. judged by sight</text>
+
+        <path d="M436 386 L452 432" class="art-leader"></path>
+        <circle cx="436" cy="386" r="3" class="art-dot"></circle>
+        <text x="380" y="452">iii. given a voice</text>
+      </g>
+
+      <!-- A faint flash, as if lightning lit the page -->
+      <rect class="art-flash" x="-40" y="-40" width="620" height="640"></rect>
+    </svg>
+  </div>
+  <figcaption class="plate__caption">
+    <span>Plate I</span>
+    <span>A study in embodiment &amp; interface</span>
+  </figcaption>
+</figure>
+
+<style>
+  .plate {
+    position: relative;
+  }
+  .plate__frame {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.25rem;
+    background-color: var(--paper-raised);
+    box-shadow: var(--shadow-lift);
+  }
+  /* Corner registration marks, like a mounted specimen plate */
+  .plate__frame::before,
+  .plate__frame::after {
+    content: '';
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-color: var(--brass);
+    border-style: solid;
+    opacity: 0.8;
+  }
+  .plate__frame::before {
+    top: 0.6rem;
+    left: 0.6rem;
+    border-width: 1.5px 0 0 1.5px;
+  }
+  .plate__frame::after {
+    bottom: 0.6rem;
+    right: 0.6rem;
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .plate__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .plate__caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .plate__caption span:first-child {
+    white-space: nowrap;
+  }
+  .plate__caption span:last-child {
+    text-align: right;
+  }
+
+  .art-fill {
+    fill: var(--paper-sunk);
+    opacity: 0.85;
+  }
+  .art-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .art-line--ghost {
+    stroke-width: 1.2;
+    opacity: 0.3;
+  }
+  .art-line--thin {
+    stroke-width: 1.8;
+  }
+  .art-line--faint {
+    stroke-width: 1.4;
+    opacity: 0.45;
+  }
+  .art-pupil {
+    fill: #c98a2a;
+  }
+  .art-seam path {
+    fill: none;
+    stroke: var(--stitch);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .art-seam .art-seam__stitch {
+    stroke: var(--brass);
+    stroke-width: 2.2;
+  }
+  .art-voice path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .art-bolt {
+    fill: color-mix(in srgb, var(--brass) 18%, transparent);
+    stroke: var(--brass);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    opacity: 0.35;
+  }
+  .art-flash {
+    fill: #fff6dc;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .art-notes text {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-style: italic;
+    fill: var(--ink-muted);
+  }
+  .art-notes .art-notes__title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    fill: var(--ink-soft);
+  }
+  .art-rule {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .art-leader {
+    fill: none;
+    stroke: var(--ink-muted);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+  .art-dot {
+    fill: var(--brass);
+  }
+
+  /*
+   * Opening sequence: the outline draws in, the stitches sew one by one,
+   * then the eye slowly lights up. Lightning flickers faintly now and then.
+   * With reduced motion every element simply shows in its final state.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .art-draw {
+      stroke-dasharray: 1;
+      animation: draw 2s var(--ease-quill) 0.2s both;
+    }
+    .art-draw--late {
+      animation-delay: 1.1s;
+      animation-duration: 1.2s;
+    }
+    .art-sew {
+      stroke-dasharray: 1;
+      animation: draw 0.9s ease-out both;
+      animation-delay: calc(1.6s + var(--s) * 0.35s);
+    }
+    .art-eye-glow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation:
+        eye-wake 2.4s ease-out 2.8s both,
+        eye-breathe 4.5s ease-in-out 5.2s infinite;
+    }
+    .art-pupil {
+      animation: pupil-wake 2s ease-out 2.8s both;
+    }
+    .art-voice path {
+      animation: speak 2.8s ease-in-out infinite;
+      animation-delay: calc(3.4s + var(--i) * 0.28s);
+    }
+    .art-bolt {
+      animation: bolt 9s linear 3s infinite;
+    }
+    .art-flash {
+      animation: flash 9s linear 3s infinite;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes eye-wake {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes eye-breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.65;
+    }
+  }
+  @keyframes pupil-wake {
+    from {
+      fill: var(--ink);
+    }
+    to {
+      fill: #c98a2a;
+    }
+  }
+  @keyframes speak {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+  /* Two soft flickers per cycle, far below the three-flashes-per-second limit. */
+  @keyframes bolt {
+    0%,
+    86%,
+    89%,
+    92%,
+    100% {
+      opacity: 0.35;
+    }
+    87%,
+    91% {
+      opacity: 1;
+    }
+  }
+  @keyframes flash {
+    0%,
+    86%,
+    88%,
+    90.5%,
+    93%,
+    100% {
+      opacity: 0;
+    }
+    87% {
+      opacity: 0.18;
+    }
+    91.5% {
+      opacity: 0.1;
+    }
+  }
+</style>

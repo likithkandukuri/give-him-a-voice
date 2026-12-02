@@ -1,0 +1,23 @@
+# Starts the creature's voice when the Pi boots.
+# Install:  sudo cp creature.service /etc/systemd/system/
+#           sudo systemctl daemon-reload
+#           sudo systemctl enable --now creature
+# Logs:     journalctl -u creature -f
+
+[Unit]
+Description=Give Him a Voice creature robot
+Wants=network-online.target
+After=network-online.target sound.target
+
+[Service]
+Type=simple
+User=likithkumar
+SupplementaryGroups=audio gpio
+WorkingDirectory=/home/likithkumar/creature
+ExecStart=/home/likithkumar/creature/venv/bin/python /home/likithkumar/creature/robot_voice.py
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

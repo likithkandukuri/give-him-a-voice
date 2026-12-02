@@ -1,0 +1,8 @@
+# Python packages for robot_voice.py.
+# gpiozero and lgpio come from apt (python3-gpiozero, python3-lgpio) and reach the
+# venv because it is created with --system-site-packages (see README.md).
+requests>=2.31
+python-dotenv>=1.0
+
+# Optional, for a more natural voice than espeak-ng:
+# piper-tts

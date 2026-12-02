@@ -1,0 +1,22 @@
+---
+/**
+ * Runs before first paint to apply the saved (or OS-preferred) theme,
+ * preventing a flash of the wrong colours. Must stay inline and tiny.
+ */
+---
+
+<script is:inline>
+  (function () {
+    var stored = null;
+    try {
+      stored = localStorage.getItem('ghav-theme');
+    } catch (e) {}
+    var theme =
+      stored === 'light' || stored === 'dark'
+        ? stored
+        : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>

@@ -1,0 +1,179 @@
+---
+import { LIMITS } from '../../lib/creature/validation';
+---
+
+<form class="composer" data-chat-form novalidate>
+  <label for="chat-input" class="composer__label">Your message to the creature</label>
+  <div class="composer__box">
+    <textarea
+      id="chat-input"
+      name="message"
+      class="composer__field"
+      rows="2"
+      maxlength={LIMITS.maxMessageChars}
+      placeholder="Ask him anything…"
+      aria-describedby="chat-input-hint chat-input-count"
+      autocomplete="off"
+      data-chat-input></textarea>
+    <div class="composer__bar">
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon composer__mic"
+        aria-label="Speak your question"
+        aria-pressed="false"
+        data-chat-mic
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.7"></rect>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+      </button>
+      <span id="chat-input-count" class="composer__count" data-chat-count aria-live="off">
+        0 / {LIMITS.maxMessageChars}
+      </span>
+      <button type="submit" class="btn btn-primary btn-sm composer__send" data-chat-send>
+        Send
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <p id="chat-input-hint" class="composer__hint">
+    Press <kbd>Enter</kbd> to send and <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line.
+  </p>
+  <p class="composer__mic-note" data-chat-mic-note hidden></p>
+</form>
+
+<style>
+  .composer__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .composer__box {
+    border: 1px solid var(--line-control);
+    border-radius: 1.1rem;
+    background: var(--paper-raised);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .composer__box:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent);
+  }
+  .composer__field {
+    display: block;
+    width: 100%;
+    min-height: 3.5rem;
+    max-height: 12rem;
+    padding: 0.9rem 1.1rem 0.25rem;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.5;
+    resize: none;
+    field-sizing: content;
+  }
+  .composer__field:focus-visible {
+    outline: none;
+  }
+  .composer__field::placeholder {
+    color: var(--ink-muted);
+  }
+  .composer__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem 0.5rem;
+  }
+  .composer__mic {
+    position: relative;
+  }
+  .composer__mic[aria-pressed='true'] {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .composer__mic[aria-pressed='true']::before,
+  .composer__mic[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 2px solid var(--danger);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .composer__mic[aria-pressed='true']::before,
+    .composer__mic[aria-pressed='true']::after {
+      animation: mic-pulse 1.6s ease-out infinite;
+    }
+    .composer__mic[aria-pressed='true']::after {
+      animation-delay: 0.8s;
+    }
+    .composer__mic:not([aria-pressed='true']):not([aria-disabled='true']) {
+      animation: mic-invite 3.6s ease-in-out infinite;
+    }
+  }
+  @keyframes mic-pulse {
+    from {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.9);
+    }
+  }
+  @keyframes mic-invite {
+    0%,
+    70%,
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+    80% {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+  }
+  .composer__mic[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .composer__count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .composer__count[data-near-limit] {
+    color: var(--danger);
+  }
+  .composer__hint,
+  .composer__mic-note {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  .composer__mic-note {
+    color: var(--ink-soft);
+  }
+  kbd {
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  @media (hover: none) {
+    .composer__hint {
+      display: none;
+    }
+  }
+</style>

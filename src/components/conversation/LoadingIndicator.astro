@@ -1,0 +1,60 @@
+---
+/** Three stitches drawn in sequence. Decorative; status text is announced separately. */
+interface Props {
+  label?: string;
+  class?: string;
+}
+const { label = 'The creature is composing a reply', class: className } = Astro.props;
+---
+
+<span class:list={['loading', className]}>
+  <span class="loading__stitches" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </span>
+  <span class="loading__label">{label}</span>
+</span>
+
+<style>
+  .loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+  .loading__stitches {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+  .loading__stitches span {
+    width: 0.7rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brass);
+    transform: rotate(-35deg);
+    opacity: 0.35;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .loading__stitches span {
+      animation: stitch 1.2s ease-in-out infinite;
+    }
+    .loading__stitches span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .loading__stitches span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+  @keyframes stitch {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: rotate(-35deg) scaleX(0.6);
+    }
+    50% {
+      opacity: 1;
+      transform: rotate(-35deg) scaleX(1);
+    }
+  }
+</style>

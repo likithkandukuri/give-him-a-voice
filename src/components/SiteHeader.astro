@@ -1,0 +1,99 @@
+---
+import SiteLogo from './SiteLogo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import MobileNavigation from './MobileNavigation.astro';
+import { navigation, isCurrentPath } from '../data/site';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="page-container site-header__inner">
+    <SiteLogo />
+
+    <nav class="hidden lg:block" aria-label="Main">
+      <ul class="site-header__nav" role="list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="site-header__link"
+                aria-current={isCurrentPath(item.href, pathname) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <ThemeToggle />
+      <MobileNavigation />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    /* Stays in place while the page below it transitions. */
+    view-transition-name: site-header;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px) saturate(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.5rem;
+  }
+  .site-header__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .site-header__link {
+    position: relative;
+    display: inline-block;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .site-header__link:hover {
+    color: var(--ink);
+    background: var(--paper-sunk);
+  }
+  /* Active page: a short stitched seam beneath the label. */
+  .site-header__link[aria-current='page'] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .site-header__link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0.8rem;
+    right: 0.8rem;
+    bottom: 0.2rem;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--brass) 0 6px, transparent 6px 10px);
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+/**
+ * Blueprint drawing of the robot, with glowing circuit traces.
+ * `labels` adds callouts mapping each part to the creature's body.
+ * Decorative detail is aria-hidden; the <title> describes the drawing.
+ */
+interface Props {
+  labels?: boolean;
+  /** Unique prefix for internal ids when more than one drawing is on a page. */
+  id?: string;
+  class?: string;
+}
+const { labels = true, id = 'schematic', class: className } = Astro.props;
+
+const callouts = [
+  { d: 'M208 50 L262 30 H300', x: 304, y: 34, anchor: 'start', text: 'MIC · EARS' },
+  { d: 'M262 252 L300 236 H322', x: 326, y: 240, anchor: 'start', text: 'PI · BRAIN' },
+  { d: 'M146 204 L104 186 H82', x: 78, y: 190, anchor: 'end', text: 'SPEAKER · VOICE' },
+  { d: 'M140 276 L104 290 H82', x: 78, y: 294, anchor: 'end', text: 'BATTERY · SPARK' },
+  { d: 'M276 360 L300 378 H322', x: 326, y: 382, anchor: 'start', text: 'WHEELS · LEGS' },
+  { d: 'M150 92 L104 110 H82', x: 78, y: 114, anchor: 'end', text: 'STITCHES · SKIN' },
+];
+---
+
+<svg
+  class:list={['schematic', className]}
+  viewBox={labels ? '-46 0 482 400' : '96 24 208 368'}
+  role="img"
+  aria-labelledby={`${id}-title`}
+>
+  <title id={`${id}-title`}>
+    Blueprint of the robot: a stitched head with a microphone, a body with a speaker, a Raspberry Pi, and a
+    battery inside, on two wheels.
+  </title>
+  <defs>
+    <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"></feGaussianBlur>
+      <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+  </defs>
+
+  <g class="sc-body">
+    <!-- Microphone -->
+    <rect x="192" y="34" width="16" height="28" rx="8"></rect>
+    <path d="M200 62 V70"></path>
+    <!-- Head -->
+    <rect x="150" y="70" width="100" height="78" rx="14"></rect>
+    <!-- Neck and body -->
+    <rect x="186" y="148" width="28" height="12" rx="3"></rect>
+    <rect x="120" y="160" width="160" height="150" rx="18"></rect>
+    <!-- Chassis and wheels -->
+    <rect x="108" y="310" width="184" height="20" rx="6"></rect>
+    <circle cx="150" cy="352" r="26"></circle>
+    <circle cx="250" cy="352" r="26"></circle>
+    <circle cx="150" cy="352" r="6"></circle>
+    <circle cx="250" cy="352" r="6"></circle>
+    <path d="M150 326 V378 M124 352 H176 M250 326 V378 M224 352 H276" class="sc-faint"></path>
+    <!-- Speaker grille -->
+    <circle cx="168" cy="204" r="22"></circle>
+    <circle cx="168" cy="204" r="13" class="sc-faint"></circle>
+    <circle cx="168" cy="204" r="4" class="sc-faint"></circle>
+    <!-- Battery -->
+    <rect x="140" y="262" width="54" height="26" rx="4"></rect>
+    <path d="M194 270 h5 v10 h-5 M150 275 h10 M155 270 v10 M176 275 h10" class="sc-faint"></path>
+  </g>
+
+  <!-- Raspberry Pi, drawn dashed because it sits inside the body -->
+  <g class="sc-chip">
+    <rect x="214" y="234" width="48" height="36" rx="3"></rect>
+    <path d="M220 234 v-5 M228 234 v-5 M236 234 v-5 M244 234 v-5 M252 234 v-5 M220 270 v5 M228 270 v5 M236 270 v5 M244 270 v5 M252 270 v5"></path>
+  </g>
+
+  <!-- Stitched seams -->
+  <g class="sc-seam">
+    <path d="M160 86 H240 M168 80 l4 12 M184 80 l4 12 M200 80 l4 12 M216 80 l4 12 M232 80 l4 12"></path>
+    <path d="M232 168 V226 M226 176 l12 4 M226 192 l12 4 M226 208 l12 4"></path>
+    <path d="M130 236 L206 300 M140 236 l-2 12 M158 251 l-2 12 M176 266 l-2 12 M194 281 l-2 12"></path>
+  </g>
+
+  <!-- Circuit traces: mic, speaker, battery, and wheels all wired to the Pi -->
+  <g class="sc-traces" filter={`url(#${id}-glow)`}>
+    <path d="M200 70 V100 H262 V234"></path>
+    <path d="M214 250 H200 V204 H190"></path>
+    <path d="M214 262 H194"></path>
+    <path d="M238 270 V300 H250 V326"></path>
+  </g>
+
+  <!-- Eyes -->
+  <g class="sc-eyes" filter={`url(#${id}-glow)`}>
+    <circle cx="182" cy="114" r="7"></circle>
+    <circle cx="218" cy="114" r="7"></circle>
+  </g>
+  <path d="M184 132 H216" class="sc-mouth"></path>
+
+  {
+    labels && (
+      <g class="sc-labels" aria-hidden="true">
+        {callouts.map((c) => (
+          <>
+            <path d={c.d} class="sc-leader" />
+            <text x={c.x} y={c.y} text-anchor={c.anchor}>
+              {c.text}
+            </text>
+          </>
+        ))}
+        <text x="-40" y="396" class="sc-stamp">DWG GHAV-03 · REV A · IN PROGRESS</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .schematic {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .sc-body :is(rect, circle, path) {
+    fill: none;
+    stroke: var(--bp-text);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.9;
+  }
+  .sc-body .sc-faint {
+    opacity: 0.45;
+  }
+  .sc-chip :is(rect, path) {
+    fill: rgb(143 240 180 / 0.08);
+    stroke: var(--bp-glow);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 3;
+  }
+  .sc-seam path {
+    fill: none;
+    stroke: #e2bd6e;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .sc-traces path {
+    fill: none;
+    stroke: var(--bp-glow);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-dasharray: 7 5;
+  }
+  .sc-eyes circle {
+    fill: var(--bp-glow);
+  }
+  .sc-mouth {
+    stroke: var(--bp-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+  .sc-leader {
+    fill: none;
+    stroke: var(--bp-line);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .sc-labels text {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    fill: var(--bp-glow);
+  }
+  .sc-labels .sc-stamp {
+    font-size: 10px;
+    fill: var(--bp-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sc-traces path {
+      animation: trace-flow 1.6s linear infinite;
+    }
+    .sc-eyes circle {
+      animation: glow-pulse 3.2s ease-in-out infinite;
+    }
+  }
+</style>

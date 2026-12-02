@@ -1,0 +1,498 @@
+---
+import type { CreatureVersion } from '../data/versions';
+import PullQuote from './PullQuote.astro';
+import InkBook from './art/InkBook.astro';
+import FilmPictogram from './art/FilmPictogram.astro';
+import RobotSchematic from './art/RobotSchematic.astro';
+
+interface Props {
+  versions: CreatureVersion[];
+}
+
+const { versions } = Astro.props;
+const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } as const;
+---
+
+<div class="tabs" data-tabs>
+  <div class="tabs__list" role="tablist" aria-label="Versions of the creature" data-tablist hidden>
+    {
+      versions.map((v, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${v.id}`}
+          class:list={['tabs__tab', `tabs__tab--${v.id}`, skin[v.id]]}
+          aria-controls={v.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={v.id}
+        >
+          <span class="tabs__year">{v.year}</span>
+          <span class="tabs__label">{v.label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    versions.map((v) => (
+      <section id={v.id} class="tabs__panel" aria-labelledby={`panel-title-${v.id}`} data-panel={v.id}>
+        <div class:list={['panel', `panel--${v.id}`, skin[v.id], v.id === 'novel' && 'card-stitched']}>
+          {v.id === 'film' && <span class="grain" aria-hidden="true" />}
+
+          <header class="panel__head">
+            <p class:list={[v.id === 'robot' ? 'bp-label' : 'eyebrow']}>
+              {v.id === 'robot' ? `DWG ${v.year} · ${v.medium} · Status: in progress` : `${v.year} · ${v.medium}`}
+            </p>
+            <h2 id={`panel-title-${v.id}`} class="panel__title">
+              {v.label}: <span class="panel__voice">{v.voiceLine}</span>
+            </h2>
+            <p class="panel__work">
+              <cite>{v.work}</cite> · {v.credit}
+            </p>
+          </header>
+
+          <div class="panel__grid">
+            <div class:list={['panel__text', v.id === 'novel' && 'manuscript']}>
+              {v.paragraphs.map((p, i) => (
+                <>
+                  <p>{p}</p>
+                  {v.notes
+                    ?.filter((n) => n.after === i)
+                    .map((n) => (
+                      <p class="panel__annot">
+                        <span class="annot">{n.text}</span>
+                      </p>
+                    ))}
+                </>
+              ))}
+              {v.id === 'film' && (
+                <PullQuote variant="film" quote={v.quote.text} cite={v.quote.cite} speaker={v.quote.speaker} class="mt-7" />
+              )}
+              {v.id === 'robot' && (
+                <PullQuote
+                  variant="blueprint"
+                  quote={v.quote.text}
+                  cite={v.quote.cite}
+                  speaker={v.quote.speaker}
+                  class="mt-7"
+                />
+              )}
+              {v.status && (
+                <a href="/build-log" class="panel__status">
+                  <span class="panel__status-dot" aria-hidden="true" />
+                  {v.status}
+                </a>
+              )}
+            </div>
+
+            <div class="panel__aside">
+              {v.id === 'novel' && (
+                <>
+                  <PullQuote variant="book" quote={v.quote.text} cite={v.quote.cite} speaker={v.quote.speaker} seed={11} />
+                  <InkBook class="panel__sketch" />
+                </>
+              )}
+              {v.id === 'robot' && <RobotSchematic id="tab-schematic" class="panel__schematic" />}
+              {v.id === 'film' && (
+                <div class="panel__reel" aria-hidden="true">
+                  <span class="panel__reel-ring" />
+                  <span class="panel__reel-label mono">1931 · UNIVERSAL</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {v.frames && (
+            <ol class="filmstrip" role="list" aria-label="Key scenes">
+              {v.frames.map((frame) => (
+                <li class="frame">
+                  <span class="sprockets" aria-hidden="true" />
+                  <div class="frame__inner">
+                    <FilmPictogram kind={frame.kind} class="frame__pic" />
+                    {frame.cite && <span class="timecode frame__tag">{frame.cite}</span>}
+                    <h3 class="frame__title">{frame.title}</h3>
+                    <p class="frame__text">
+                      {frame.text}
+                    </p>
+                  </div>
+                  <span class="sprockets" aria-hidden="true" />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  /* ---------- Tab buttons ---------- */
+  .tabs__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.4rem, 1.5vw, 0.9rem);
+  }
+  .tabs__tab {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: 1rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.9rem;
+    text-align: center;
+    cursor: pointer;
+    filter: saturate(0.55);
+    transition:
+      transform 0.35s var(--ease-quill),
+      filter 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+  @media (min-width: 40rem) {
+    .tabs__tab {
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+    }
+  }
+  .tabs__tab:hover {
+    filter: none;
+    transform: translateY(-2px);
+  }
+  .tabs__tab[aria-selected='true'] {
+    filter: none;
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--tab-ring),
+      var(--shadow-lift);
+  }
+  /* A pointer from the selected tab down to its panel */
+  .tabs__tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.85rem;
+    border-inline: 0.5rem solid transparent;
+    border-top: 0.5rem solid var(--tab-ring);
+    transform: translateX(-50%);
+  }
+  .tabs__tab--novel {
+    --tab-ring: var(--mark-novel);
+    border-left: 6px solid var(--book-ink);
+  }
+  .tabs__tab--film {
+    --tab-ring: var(--mark-film);
+    overflow: visible;
+    border-block: 9px solid var(--film-frame);
+  }
+  .tabs__tab--robot {
+    --tab-ring: var(--mark-robot);
+  }
+  .tabs__year {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3.4vw, 2.1rem);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .tabs__tab--robot .tabs__year {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--bp-glow);
+    text-shadow: 0 0 10px rgb(143 240 180 / 0.45);
+  }
+  .tabs__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .tabs__tab--robot .tabs__label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  /* ---------- Panels ---------- */
+  .tabs__panel {
+    padding-top: 1.75rem;
+    scroll-margin-top: 6rem;
+  }
+  .tabs__panel + .tabs__panel {
+    margin-top: 1.5rem;
+  }
+  [data-tabs][data-enhanced] .tabs__panel + .tabs__panel {
+    margin-top: 0;
+  }
+  .panel {
+    position: relative;
+    padding: clamp(1.5rem, 5vw, 3.25rem);
+    border-radius: 1.4rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .panel__title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    line-height: 1.08;
+  }
+  .panel__voice {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .panel--novel .panel__voice {
+    color: var(--book-annot);
+  }
+  .panel--robot .panel__voice {
+    text-shadow: 0 0 18px rgb(143 240 180 / 0.35);
+  }
+  .panel__work {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+  .panel--robot .panel__work {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .panel__grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+  @media (min-width: 60rem) {
+    .panel__grid {
+      grid-template-columns: 1.35fr 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+  .panel__text > p + p {
+    margin-top: 1rem;
+  }
+  .panel__text > p {
+    max-width: 60ch;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+  }
+
+  /* Novel: a handwritten manuscript */
+  .manuscript {
+    padding-left: 1.25rem;
+    border-left: 1.5px solid color-mix(in srgb, var(--book-annot) 45%, transparent);
+  }
+  .manuscript > p {
+    font-family: var(--font-display);
+    font-size: 1.17rem;
+    line-height: 1.6;
+  }
+  .manuscript > p:first-child::first-letter {
+    float: left;
+    margin: 0.32rem 0.55rem 0 0;
+    font-size: 3.6em;
+    line-height: 0.8;
+    font-weight: 500;
+    color: var(--book-annot);
+  }
+  .panel__annot {
+    margin: 0.4rem 0 1.2rem 0.5rem;
+  }
+  :global(.panel__sketch) {
+    max-width: 15rem;
+    margin: 2.25rem auto 0;
+  }
+
+  /* Film: a reel */
+  .panel__reel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    max-width: min(15rem, 45vw);
+    margin-inline: auto;
+  }
+  .panel__reel-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    border: 10px solid rgb(236 231 219 / 0.12);
+    background:
+      radial-gradient(circle, var(--film-bg) 0 14%, rgb(236 231 219 / 0.5) 14% 16%, transparent 16%),
+      conic-gradient(
+        from 0deg,
+        rgb(236 231 219 / 0.16) 0 40deg,
+        transparent 40deg 60deg,
+        rgb(236 231 219 / 0.16) 60deg 100deg,
+        transparent 100deg 120deg,
+        rgb(236 231 219 / 0.16) 120deg 160deg,
+        transparent 160deg 180deg,
+        rgb(236 231 219 / 0.16) 180deg 220deg,
+        transparent 220deg 240deg,
+        rgb(236 231 219 / 0.16) 240deg 280deg,
+        transparent 280deg 300deg,
+        rgb(236 231 219 / 0.16) 300deg 340deg,
+        transparent 340deg 360deg
+      );
+    mask: radial-gradient(circle, transparent 0 9%, #000 9%);
+  }
+  .panel__reel-label {
+    position: absolute;
+    bottom: -1.75rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--film-sepia);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel__reel-ring {
+      animation: reel-spin 14s linear infinite;
+    }
+  }
+  @keyframes reel-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .filmstrip {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+  @media (min-width: 52rem) {
+    .filmstrip {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+  }
+  .frame {
+    display: flex;
+    flex-direction: column;
+    background: var(--film-frame);
+  }
+  .frame__inner {
+    flex: 1;
+    margin: 0 0.5rem;
+    padding: 1.1rem 1.1rem 1.25rem;
+    border-radius: 0.3rem;
+    background: radial-gradient(130% 110% at 50% 20%, #3a3630, #1b1a17 75%);
+    transition: filter 0.3s ease;
+  }
+  .frame:hover .frame__inner {
+    filter: brightness(1.12) sepia(0.25);
+  }
+  :global(.frame__pic) {
+    max-width: 6.5rem;
+    margin: 0 auto 0.9rem;
+  }
+  .frame__title {
+    margin-top: 0.7rem;
+    font-size: 1.3rem;
+  }
+  .frame__text {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--film-soft);
+  }
+
+  /* Robot */
+  :global(.panel__schematic) {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+  .panel__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1.5rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--brass-text);
+    text-decoration: none;
+  }
+  .panel__status:hover {
+    border-style: solid;
+    border-color: var(--brass-text);
+  }
+  .panel__status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--brass-text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enhanced] .tabs__panel:not([hidden]) .panel {
+      animation: panel-in 0.5s var(--ease-quill);
+    }
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.99);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tablist = root.querySelector<HTMLElement>('[data-tablist]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    if (!tablist || tabs.length === 0) return;
+
+    const select = (id: string, focus = false) => {
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        if (selected && focus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== id;
+        // Once enhanced, panels are labelled by their tab.
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', `tab-${panel.dataset.panel}`);
+        panel.tabIndex = 0;
+      });
+    };
+
+    tablist.hidden = false;
+    root.dataset.enhanced = '';
+
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      return tabs.some((t) => t.dataset.tab === id) ? id : null;
+    };
+
+    const initial = fromHash();
+    select(initial ?? tabs[0]!.dataset.tab!);
+    if (initial) root.scrollIntoView({ block: 'start' });
+
+    window.addEventListener('hashchange', () => {
+      const id = fromHash();
+      if (id) {
+        select(id);
+        root.scrollIntoView({ block: 'start' });
+      }
+    });
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        select(tab.dataset.tab!);
+        history.replaceState(null, '', `#${tab.dataset.tab}`);
+      });
+      tab.addEventListener('keydown', (event) => {
+        let next: number | null = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        if (next === null) return;
+        event.preventDefault();
+        const target = tabs[next]!;
+        select(target.dataset.tab!, true);
+        history.replaceState(null, '', `#${target.dataset.tab}`);
+      });
+    });
+  });
+</script>

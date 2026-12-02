@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import CreatureChat from '../components/conversation/CreatureChat.astro';
+---
+
+<BaseLayout
+  title="Talk to the Creature"
+  description="Ask Frankenstein’s creature a question and hear him answer in the voice of Mary Shelley’s novel."
+>
+  <section class="page-container pt-12 pb-8 sm:pt-16">
+    <SectionHeading level={1} eyebrow="Live AI voice" title="Talk to the Creature">
+      <p>
+        In the book, he tells Victor his whole story in his own words. Here, he answers you. Ask about his creator, the De
+        Lacey family, or how he learned to speak.
+      </p>
+    </SectionHeading>
+  </section>
+
+  <section class="page-container pb-20" aria-label="Conversation">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <CreatureChat />
+
+      <aside class="grid gap-5" aria-label="About this conversation">
+        <div class="card card-stitched p-6">
+          <h2 class="aside-title">How this works</h2>
+          <p class="aside-text">
+            <span class="badge badge-progress mb-3">Live AI</span>
+            <br />
+            Replies come from Google Gemini, an AI model, speaking as Mary Shelley’s creature. It is an AI, not a real
+            mind, so it can make mistakes. If it can’t be reached, he answers with an offline line.
+          </p>
+        </div>
+
+        <div class="card p-6">
+          <h2 class="aside-title">Hear him</h2>
+          <p class="aside-text">
+            Tap the microphone to ask out loud, or turn on “Read aloud” to hear his replies in your browser’s voice.
+          </p>
+        </div>
+
+        <figure class="whatif skin-film">
+          <span class="grain" aria-hidden="true"></span>
+          <p class="whatif__tag mono">The Film · 1931</p>
+          <blockquote>
+            <p>
+              Now that I think about it, if he could talk like he does in the book, that scene might have gone
+              completely differently.
+            </p>
+          </blockquote>
+          <a href="/three-versions#film" class="whatif__link">See the Maria scene →</a>
+        </figure>
+
+        <div class="card p-6">
+          <h2 class="aside-title">Privacy</h2>
+          <p class="aside-text">
+            Your messages are sent to Google Gemini to make a reply. Nothing is saved on this site. The mic asks
+            permission first, and some browsers turn speech into text online.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .aside-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+  .aside-text {
+    font-size: 0.925rem;
+    color: var(--ink-soft);
+  }
+  .whatif {
+    padding: 1.5rem;
+    border-radius: 1.1rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .whatif__tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--film-sepia);
+  }
+  .whatif blockquote p {
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.4;
+    color: var(--film-silver);
+  }
+  .whatif__link {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--film-silver);
+    text-underline-offset: 0.22em;
+  }
+</style>

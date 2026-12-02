@@ -1,0 +1,58 @@
+---
+import type { Citation } from '../data/citations';
+import { formatMla } from '../lib/mla';
+
+interface Props {
+  entry: Citation;
+}
+
+const { entry } = Astro.props;
+const segments = formatMla(entry);
+const showMissing = import.meta.env.DEV && entry.missing?.length;
+---
+
+<li class="citation" id={`cite-${entry.id}`}>
+  <p class="citation__text">
+    {segments.map((s) => (s.italic ? <cite>{s.text}</cite> : s.text))}
+  </p>
+  {entry.annotation && <p class="citation__note">{entry.annotation}</p>}
+  {
+    showMissing && (
+      <p class="citation__missing">Dev note — still to verify: {entry.missing?.join('; ')}.</p>
+    )
+  }
+</li>
+
+<style>
+  .citation {
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .citation:first-child {
+    border-top: 1px solid var(--line);
+  }
+  /* MLA hanging indent */
+  .citation__text {
+    padding-left: 2.5rem;
+    text-indent: -2.5rem;
+    color: var(--ink);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .citation__text cite {
+    font-style: italic;
+  }
+  .citation__note {
+    margin-top: 0.4rem;
+    padding-left: 2.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+  .citation__missing {
+    margin-top: 0.4rem;
+    padding-left: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--danger);
+  }
+</style>

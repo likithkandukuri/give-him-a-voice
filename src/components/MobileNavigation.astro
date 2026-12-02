@@ -1,0 +1,167 @@
+---
+import { navigation, isCurrentPath } from '../data/site';
+
+const pathname = Astro.url.pathname;
+---
+
+<div class="mobile-nav lg:hidden">
+  <button
+    type="button"
+    class="btn btn-ghost btn-icon mobile-nav__toggle"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+    aria-label="Open menu"
+    data-mobile-toggle
+  >
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path class="bar bar-top" d="M4 7h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+      <path class="bar bar-mid" d="M4 12h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 2"></path>
+      <path class="bar bar-bot" d="M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <nav id="mobile-menu" class="mobile-nav__panel" aria-label="Main" hidden data-mobile-panel>
+    <ul class="page-container mobile-nav__list" role="list">
+      {
+        navigation.map((item, index) => {
+          const current = isCurrentPath(item.href, pathname);
+          return (
+            <li>
+              <a href={item.href} class="mobile-nav__link" aria-current={current ? 'page' : undefined}>
+                <span class="mobile-nav__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  <span class="mobile-nav__label">{item.label}</span>
+                  <span class="mobile-nav__desc">{item.description}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .mobile-nav__toggle .bar {
+    transition:
+      transform 0.3s var(--ease-quill),
+      opacity 0.2s ease;
+    transform-origin: 12px 12px;
+  }
+  .mobile-nav__toggle[aria-expanded='true'] .bar-top {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .mobile-nav__toggle[aria-expanded='true'] .bar-mid {
+    opacity: 0;
+  }
+  .mobile-nav__toggle[aria-expanded='true'] .bar-bot {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .mobile-nav__panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-lift);
+  }
+  .mobile-nav__panel:not([hidden]) {
+    animation: menu-drop 0.3s var(--ease-quill);
+  }
+  .mobile-nav__list {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1rem 1.5rem;
+  }
+  .mobile-nav__link {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.85rem 0.75rem;
+    border-radius: 0.75rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .mobile-nav__link:hover {
+    background: var(--paper-sunk);
+  }
+  .mobile-nav__link[aria-current='page'] {
+    background: var(--accent-soft);
+  }
+  .mobile-nav__index {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--brass-text);
+  }
+  .mobile-nav__label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  .mobile-nav__link[aria-current='page'] .mobile-nav__label {
+    color: var(--accent);
+  }
+  .mobile-nav__desc {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  @keyframes menu-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-panel]');
+
+  if (toggle && panel) {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+
+    const setOpen = (open: boolean, { restoreFocus = false } = {}) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.hidden = !open;
+      if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
+      else if (restoreFocus) toggle.focus();
+    };
+
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) setOpen(false, { restoreFocus: true });
+    });
+
+    // Close when focus or a click moves outside the header.
+    document.addEventListener('click', (event) => {
+      const header = toggle.closest('header');
+      if (isOpen() && header && !header.contains(event.target as Node)) setOpen(false);
+    });
+
+    panel.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (isOpen() && next && !panel.contains(next) && next !== toggle) setOpen(false);
+    });
+
+    desktop.addEventListener('change', (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

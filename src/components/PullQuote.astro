@@ -1,0 +1,217 @@
+---
+/**
+ * A featured quotation in one of the three version styles:
+ * book (torn manuscript page), film (silent-film title card), blueprint (terminal readout).
+ */
+import { tornClip } from '../lib/torn';
+
+interface Props {
+  quote: string;
+  /** MLA in-text citation without parentheses, e.g. "Shelley 124". */
+  cite?: string;
+  speaker: string;
+  variant?: 'book' | 'film' | 'blueprint';
+  /** Tear pattern for the book variant. */
+  seed?: number;
+  class?: string;
+}
+
+const { quote, cite, speaker, variant = 'book', seed = 7, class: className } = Astro.props;
+const clip = variant === 'book' ? tornClip(seed) : undefined;
+---
+
+{
+  variant === 'book' && (
+    <div class:list={['pq-book-wrap torn-shadow', className]}>
+      <figure class="pq pq--book skin-book" style={`clip-path:${clip}`}>
+        <span class="pq__mark" aria-hidden="true">
+          “
+        </span>
+        <blockquote>
+          <p>{quote}</p>
+        </blockquote>
+        <figcaption>
+          <span class="pq__speaker">{speaker}</span>
+          {cite && <span class="pq__cite">({cite})</span>}
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
+{
+  variant === 'film' && (
+    <figure class:list={['pq pq--film skin-film', className]}>
+      <span class="grain" aria-hidden="true" />
+      <div class="pq__frame film-flicker">
+        <blockquote>
+          <p>“{quote}”</p>
+        </blockquote>
+        <figcaption>
+          <span class="pq__speaker">{speaker}</span>
+          {cite && <span class="pq__cite">({cite})</span>}
+        </figcaption>
+      </div>
+    </figure>
+  )
+}
+{
+  variant === 'blueprint' && (
+    <figure class:list={['pq pq--bp skin-blueprint', className]}>
+      <p class="pq__bar bp-label" aria-hidden="true">
+        <span class="pq__dot" />
+        voice.log
+      </p>
+      <blockquote>
+        <p>
+          <span class="pq__prompt" aria-hidden="true">
+            &gt;{' '}
+          </span>
+          {quote}
+          <span class="pq__caret" aria-hidden="true" />
+        </p>
+      </blockquote>
+      <figcaption>
+        <span class="pq__speaker">— {speaker}</span>
+        {cite && <span class="pq__cite">({cite})</span>}
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .pq blockquote p {
+    text-wrap: balance;
+  }
+  .pq figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .pq__speaker {
+    font-weight: 600;
+  }
+
+  /* Book: a torn page */
+  .pq-book-wrap {
+    transform: rotate(-1.2deg);
+  }
+  .pq--book {
+    position: relative;
+    background-color: var(--book-paper-hi);
+    padding: 2.4rem 1.9rem 2.2rem;
+  }
+  .pq--book .pq__mark {
+    position: absolute;
+    top: -0.1rem;
+    left: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 5.5rem;
+    line-height: 1;
+    color: var(--book-annot);
+    opacity: 0.35;
+  }
+  .pq--book blockquote p {
+    position: relative;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    line-height: 1.25;
+    color: var(--book-ink);
+  }
+  .pq--book .pq__cite {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--book-annot);
+  }
+
+  /* Film: an intertitle card with a double rule */
+  .pq--film {
+    padding: 0.7rem;
+    border-radius: 0.5rem;
+    background: var(--film-bg);
+  }
+  .pq--film .pq__frame {
+    padding: clamp(1.5rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid rgb(236 231 219 / 0.55);
+    outline: 1px solid rgb(236 231 219 / 0.25);
+    outline-offset: -7px;
+    border-radius: 0.3rem;
+    text-align: center;
+  }
+  .pq--film blockquote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--film-silver);
+  }
+  .pq--film figcaption {
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--film-sepia);
+  }
+
+  /* Blueprint: a terminal readout */
+  .pq--bp {
+    padding: 1.1rem 1.4rem 1.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.8rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .pq__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+  .pq__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--bp-glow);
+    box-shadow: 0 0 8px var(--bp-glow);
+  }
+  .pq--bp blockquote p {
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--bp-text);
+  }
+  .pq__prompt {
+    color: var(--bp-glow);
+  }
+  .pq__caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.2em;
+    vertical-align: -0.15em;
+    background: var(--bp-glow);
+  }
+  .pq--bp figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--bp-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pq__caret {
+      animation: caret 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes caret {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
