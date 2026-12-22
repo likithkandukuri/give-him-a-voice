@@ -5,6 +5,7 @@ The creature answers through Google Gemini, using the **Interactions API** (`POS
 | Endpoint | Used by | In | Out |
 | --- | --- | --- | --- |
 | `POST /api/creature` | the Talk page | JSON text | `{ "reply", "source": "ai" \| "offline" }` |
+| `POST /api/creature-speak` | the Talk page (Play aloud / Read aloud) | JSON `{ "text" }`, at most 600 characters | a WAV in the robot’s espeak-ng voice (en-us, speed 140, pitch 30, amplitude 200) |
 | `POST /api/creature-voice` | the Raspberry Pi | a 16 kHz mono WAV body plus an `X-Device-Key` header | `{ "heard", "reply" }`, with `"offline": true` when a stored line was used |
 
 Both try **`GEMINI_MODEL` first, then each model in `GEMINI_FALLBACK_MODELS`**. They move to the next model when one answers 503 (overloaded), 429 (rate-limited), 500/502/504, or 404 (model not found), returns no text, or takes more than **4 seconds**. All attempts together are capped at **9.5 seconds**. A bad key (400/401/403) fails the same way on every model, so it stops at once. Only when every model fails do they answer with one of eight offline creature lines, so the creature never goes silent. The `X-Creature-Model` response header names the model that answered (or `offline`).
@@ -51,11 +52,16 @@ What `gemini.ts` sends and receives:
   - rejects bodies over 32 KB and messages over 500 characters
   - accepts at most 12 history turns
   - applies a per-visitor rate limit
+- **`/api/creature-speak`:**
+  - rejects other websites and non-JSON requests, bodies over 4 KB, and text over 600 characters
+  - has its own per-visitor rate limit (20 a minute, 150 an hour), separate from questions
+  - stops after 4 seconds; the page falls back to the browser voice after about 5
+  - espeak-ng (GPL-3.0-or-later) runs only on the server; the browser receives only the WAV
 - **`/api/creature-voice`:**
   - checks the device key with a timing-safe comparison
   - accepts at most about 2 MB of audio (around 60 seconds) and only real `RIFF/WAVE` data
   - applies a rate limit for the robot
-- **Logging:** conversations, audio, transcripts, and keys are never logged. Logs show only which model answered, how long it took, and each failed model’s status.
+- **Logging:** spoken text, conversations, audio, transcripts, and keys are never logged. Logs show only which model answered, how long it took, and each failed model’s status.
 
 ## 4. Before heavy public use
 

@@ -31,6 +31,15 @@ type RecognitionConstructor = new () => SpeechRecognitionLike;
 
 const READ_ALOUD_KEY = 'ghav-read-aloud';
 
+/** Server endpoint that speaks a reply in the real robot's espeak-ng voice. */
+const ROBOT_VOICE_URL = '/api/creature-speak';
+/** If the robot voice hasn't arrived by then, the browser's voice reads the reply instead. */
+const ROBOT_VOICE_TIMEOUT_MS = 5000;
+/** The endpoint's limit; longer replies go straight to the browser's voice. */
+const MAX_ROBOT_VOICE_CHARS = 600;
+/** One millisecond of silence, used to unlock audio playback on the first tap. */
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+
 function getRecognition(): RecognitionConstructor | null {
   const w = window as unknown as {
     SpeechRecognition?: RecognitionConstructor;
@@ -117,10 +126,13 @@ export function initCreatureChat(root: HTMLElement) {
     count.toggleAttribute('data-near-limit', length > LIMITS.maxMessageChars * 0.9);
   };
 
-  /* ---------- Speech output (browser text-to-speech) ---------- */
+  /* ---------- Speech output ----------
+   * First choice: the robot's real voice, made on the server by espeak-ng with the Pi's exact
+   * settings (/api/creature-speak). If that fails or takes longer than ~5 seconds, the browser's
+   * built-in voice reads the reply instead, so he never goes silent. */
 
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  let readAloud = synth ? readStoredFlag(READ_ALOUD_KEY) : false;
+  let readAloud = readStoredFlag(READ_ALOUD_KEY);
 
   /* The header voice meter: animated while a reply is "spoken", flat otherwise. */
   let speakingTimer: number | undefined;
@@ -134,7 +146,49 @@ export function initCreatureChat(root: HTMLElement) {
     speakingTimer = window.setTimeout(() => setSpeaking(false), Math.min(5000, 900 + text.length * 25));
   };
 
-  const speak = (text: string) => {
+  const audio = new Audio();
+  audio.preload = 'auto';
+  let audioUrl: string | null = null;
+  let speechAbort: AbortController | null = null;
+  /** Bumped whenever speech is stopped or restarted, so late results from an old request are ignored. */
+  let speechRun = 0;
+
+  audio.addEventListener('playing', () => setSpeaking(true));
+  ['ended', 'pause', 'error'].forEach((type) => audio.addEventListener(type, () => setSpeaking(false)));
+
+  /* Some browsers (iOS Safari) only let audio play later if it was started once during a tap.
+     On the first tap or key press, play a moment of silence to unlock it. */
+  let audioUnlocked = false;
+  const unlockAudio = () => {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    audio.muted = true;
+    audio.src = SILENT_WAV;
+    audio
+      .play()
+      .then(() => audio.pause())
+      .catch(() => {})
+      .finally(() => (audio.muted = false));
+  };
+  root.addEventListener('pointerdown', unlockAudio, { once: true });
+  root.addEventListener('keydown', unlockAudio, { once: true });
+
+  /** Stops any speech. `resetMeter` is false when another reply is about to play, so the meter doesn't flicker. */
+  const stopSpeech = (resetMeter = true) => {
+    speechRun += 1;
+    speechAbort?.abort();
+    speechAbort = null;
+    audio.pause();
+    if (audioUrl) {
+      URL.revokeObjectURL(audioUrl);
+      audioUrl = null;
+    }
+    synth?.cancel();
+    if (resetMeter) setSpeaking(false);
+  };
+
+  /** Fallback: the browser's built-in voice. */
+  const speakWithBrowser = (text: string) => {
     if (!synth) return;
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -148,6 +202,59 @@ export function initCreatureChat(root: HTMLElement) {
     synth.speak(utterance);
   };
 
+  /** The robot's voice as a WAV, or an error if it fails or takes longer than ROBOT_VOICE_TIMEOUT_MS. */
+  const fetchRobotVoice = async (text: string, controller: AbortController): Promise<Blob> => {
+    const timer = window.setTimeout(() => controller.abort(), ROBOT_VOICE_TIMEOUT_MS);
+    try {
+      const response = await fetch(ROBOT_VOICE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Robot voice returned ${response.status}`);
+      const blob = await response.blob();
+      if (blob.size <= 44) throw new Error('Robot voice was empty');
+      return blob;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  };
+
+  const speak = async (text: string) => {
+    stopSpeech(false);
+    const run = speechRun;
+    const fallBack = () => {
+      if (!synth) {
+        setStatus('The robot voice couldn’t be played right now. The reply is still shown as text.', 'error');
+        return;
+      }
+      speakWithBrowser(text);
+      setStatus('The robot voice couldn’t load, so your browser’s voice is reading this reply.');
+    };
+
+    if (text.length > MAX_ROBOT_VOICE_CHARS) {
+      fallBack();
+      return;
+    }
+
+    const controller = new AbortController();
+    speechAbort = controller;
+    try {
+      const blob = await fetchRobotVoice(text, controller);
+      if (run !== speechRun) return;
+      audioUrl = URL.createObjectURL(blob);
+      audio.src = audioUrl;
+      await audio.play();
+    } catch {
+      // Stopped on purpose (Start over, Read aloud off, or another reply started): stay quiet.
+      if (run !== speechRun) return;
+      fallBack();
+    } finally {
+      if (speechAbort === controller) speechAbort = null;
+    }
+  };
+
   const syncVoiceToggle = () => {
     if (!voiceToggle) return;
     voiceToggle.setAttribute('aria-pressed', String(readAloud));
@@ -155,30 +262,22 @@ export function initCreatureChat(root: HTMLElement) {
   };
 
   if (voiceToggle) {
-    if (!synth) {
-      voiceToggle.setAttribute('aria-disabled', 'true');
-      voiceToggle.title = 'This browser cannot read text aloud.';
-    }
     syncVoiceToggle();
     voiceToggle.addEventListener('click', () => {
-      if (!synth) {
-        setStatus('Reading aloud is not supported in this browser. Replies will still appear as text.', 'error');
-        return;
-      }
       readAloud = !readAloud;
       storeFlag(READ_ALOUD_KEY, readAloud);
-      if (!readAloud) synth.cancel();
+      if (!readAloud) stopSpeech();
       syncVoiceToggle();
-      setStatus(readAloud ? 'Replies will be read aloud.' : 'Read aloud is off.');
+      setStatus(readAloud ? 'Replies will be read aloud in the robot’s voice.' : 'Read aloud is off.');
     });
   }
 
   const wireSpeakButton = (item: Element, text: string) => {
     const button = item.querySelector<HTMLButtonElement>('[data-msg-speak]');
-    if (!button || !synth) return;
+    if (!button) return;
     button.hidden = false;
     button.setAttribute('aria-label', 'Play this reply aloud');
-    button.addEventListener('click', () => speak(text));
+    button.addEventListener('click', () => void speak(text));
   };
 
   // The server-rendered welcome message.
@@ -238,7 +337,7 @@ export function initCreatureChat(root: HTMLElement) {
         : 'The creature replied.',
     );
     showSpeaking(result.reply);
-    if (readAloud) speak(result.reply);
+    if (readAloud) void speak(result.reply);
     controller = null;
     setBusy(false);
   };
@@ -285,8 +384,7 @@ export function initCreatureChat(root: HTMLElement) {
   restartButton?.addEventListener('click', () => {
     controller?.abort();
     controller = null;
-    synth?.cancel();
-    setSpeaking(false);
+    stopSpeech();
     stopListening();
     history = [];
     list.querySelectorAll('.msg').forEach((item, index) => {

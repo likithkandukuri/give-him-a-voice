@@ -25,7 +25,8 @@ const software = [
   { name: 'Raspberry Pi OS', note: 'Debian-based; each package carries its own license' },
   { name: 'Python', note: 'Python Software Foundation License 2.0' },
   { name: 'gpiozero', note: 'BSD 3-Clause' },
-  { name: 'espeak-ng', note: 'GPL-3.0-or-later' },
+  { name: 'espeak-ng', note: 'GPL-3.0-or-later · the robot’s voice, on the Pi and on this site’s server' },
+  { name: 'espeak-ng.js by Ian Armour (espeak-ng built for WebAssembly)', note: 'GPL-3.0-or-later · runs on the server only' },
   { name: 'ALSA utilities (arecord, aplay)', note: 'GPL-2.0' },
   { name: 'requests', note: 'Apache-2.0' },
   { name: 'python-dotenv', note: 'BSD 3-Clause' },
@@ -76,6 +77,13 @@ const fonts = [
             ))
           }
         </dl>
+        <p class="credits__note">
+          espeak-ng is free software under the GNU General Public License, version 3 or later. Its source code is at{' '}
+          <a href="https://github.com/espeak-ng/espeak-ng" class="text-link">github.com/espeak-ng/espeak-ng</a>, and the
+          WebAssembly build used by this site is at{' '}
+          <a href="https://github.com/ianmarmour/espeak-ng.js" class="text-link">github.com/ianmarmour/espeak-ng.js</a>.
+          It runs on the server; your browser only receives the audio it makes.
+        </p>
       </section>
 
       <section aria-labelledby="fonts">
@@ -138,12 +146,14 @@ const fonts = [
           </li>
           <li>
             To stop abuse, the server keeps visitors’ IP addresses in memory for up to an hour to limit how many
-            questions can be asked. They are never written to disk. Like any website, the host (Vercel) also keeps
+            requests can be made. They are never written to disk. Like any website, the host (Vercel) also keeps
             standard technical request logs.
           </li>
           <li>
             The mic button uses your browser’s speech recognition, which may send audio to your browser’s provider.
-            “Read aloud” uses your browser’s built-in voice.
+            “Play aloud” and “Read aloud” send the creature’s reply (not your message) to this site’s server, which
+            turns it into speech with espeak-ng. That text is not saved or logged. If the robot voice can’t load, your
+            browser’s built-in voice is used instead.
           </li>
         </ul>
       </section>

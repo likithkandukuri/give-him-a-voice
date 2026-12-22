@@ -11,14 +11,23 @@ interface Window {
   ms: number;
 }
 
-const WINDOWS: Record<'visitor' | 'device' | 'global', Window[]> = {
+type Kind = 'visitor' | 'device' | 'speak';
+
+const WINDOWS: Record<Kind | 'global' | 'global-speak', Window[]> = {
   visitor: [
     { limit: 8, ms: 60_000 },
     { limit: 60, ms: 60 * 60_000 },
   ],
   device: [{ limit: 30, ms: 60_000 }],
+  // /api/creature-speak: turning a reply into the robot's voice. Counted separately from
+  // questions, so playing a reply aloud never uses up a visitor's chat allowance.
+  speak: [
+    { limit: 20, ms: 60_000 },
+    { limit: 150, ms: 60 * 60_000 },
+  ],
   // Cap for this instance as a whole, whoever is asking.
   global: [{ limit: 400, ms: 60 * 60_000 }],
+  'global-speak': [{ limit: 1000, ms: 60 * 60_000 }],
 };
 
 const hits = new Map<string, number[]>();
@@ -48,13 +57,14 @@ function record(key: string, now: number) {
   hits.set(key, times);
 }
 
-export function takeRateLimit(kind: 'visitor' | 'device', id: string): { ok: true } | { ok: false; retryAfter: number } {
+export function takeRateLimit(kind: Kind, id: string): { ok: true } | { ok: false; retryAfter: number } {
   const now = Date.now();
   sweep(now);
   const key = `${kind}:${id}`;
-  const retryAfter = Math.max(check(key, WINDOWS[kind], now), check('global', WINDOWS.global, now));
+  const globalKey = kind === 'speak' ? 'global-speak' : 'global';
+  const retryAfter = Math.max(check(key, WINDOWS[kind], now), check(globalKey, WINDOWS[globalKey], now));
   if (retryAfter > 0) return { ok: false, retryAfter };
   record(key, now);
-  record('global', now);
+  record(globalKey, now);
   return { ok: true };
 }

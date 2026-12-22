@@ -13,7 +13,7 @@ const site =
 
 export default defineConfig({
   site,
-  // Pages are prerendered; only /api/creature and /api/creature-voice run on Vercel.
+  // Pages are prerendered; only /api/creature, /api/creature-speak, and /api/creature-voice run on Vercel.
   output: 'static',
   // All Gemini models together are cut off after 9.5 seconds; this is just an outer bound.
   adapter: vercel({ maxDuration: 30 }),

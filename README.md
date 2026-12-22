@@ -21,15 +21,16 @@ To test the production build including the server endpoint, use the Vercel CLI (
 
 - [Astro 7](https://docs.astro.build) + TypeScript (strict)
 - Tailwind CSS 4 through `@tailwindcss/vite`, with design tokens in `src/styles/global.css`
-- `@astrojs/vercel` adapter. All pages are prerendered; only `/api/creature` and `/api/creature-voice` run on the server.
+- `@astrojs/vercel` adapter. All pages are prerendered; only `/api/creature`, `/api/creature-speak`, and `/api/creature-voice` run on the server.
 - The creature’s voice is **Google Gemini** (Interactions API), called from the server only. See [docs/PHASE-2.md](docs/PHASE-2.md).
+- The Talk page reads replies aloud in the **robot’s real voice**: `/api/creature-speak` runs espeak-ng (WebAssembly build, GPL-3.0-or-later, server only) with the Pi’s exact settings (`-v en-us -s 140 -p 30 -a 200`). If it fails or takes over ~5 seconds, the browser’s own voice is used.
 - Self-hosted fonts through Fontsource: Fraunces (headings), Inter (body), and JetBrains Mono (robot labels)
 
 ## Project map
 
 | Path | What lives there |
 | --- | --- |
-| `src/pages/` | Routes: `/`, `/talk`, `/three-versions`, `/build-log`, `/about`, `/credits`, `404`, `api/creature.ts` (Talk page), and `api/creature-voice.ts` (robot) |
+| `src/pages/` | Routes: `/`, `/talk`, `/three-versions`, `/build-log`, `/about`, `/credits`, `404`, `api/creature.ts` (Talk page), `api/creature-speak.ts` (robot voice for the Talk page), and `api/creature-voice.ts` (robot) |
 | `src/layouts/BaseLayout.astro` | Shared head metadata, header, footer, skip link |
 | `src/components/` | Reusable UI: header, footer, theme toggle, mobile nav, cards, tabs, citations, build-log entries |
 | `src/components/conversation/` | The Talk to the Creature interface |
@@ -65,7 +66,7 @@ If the main model is overloaded or slow, the next model in `GEMINI_FALLBACK_MODE
 
 - `GEMINI_API_KEY` and `DEVICE_KEY` are read only on the server through `astro:env/server` and must never be prefixed `PUBLIC_`.
 - `.env` files are git-ignored; `.env.example` documents the variables.
-- `/api/creature` enforces size limits, rejects other websites, and applies a best-effort rate limit. `/api/creature-voice` requires the device key. **Set a Gemini spending cap before sharing the site widely**; see docs/PHASE-2.md §4.
+- `/api/creature` enforces size limits, rejects other websites, and applies a best-effort rate limit. `/api/creature-speak` has the same checks plus a 600-character limit and its own rate limit. `/api/creature-voice` requires the device key. **Set a Gemini spending cap before sharing the site widely**; see docs/PHASE-2.md §4.
 - Conversations, audio, and transcripts are never logged.
 
 ## Known notes
