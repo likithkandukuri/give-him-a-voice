@@ -42,7 +42,7 @@ const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } 
 
           <header class="panel__head">
             <p class:list={[v.id === 'robot' ? 'bp-label' : 'eyebrow']}>
-              {v.id === 'robot' ? `DWG ${v.year} · ${v.medium} · Status: in progress` : `${v.year} · ${v.medium}`}
+              {v.id === 'robot' ? `DWG ${v.year} · ${v.medium} · Status: built` : `${v.year} · ${v.medium}`}
             </p>
             <h2 id={`panel-title-${v.id}`} class="panel__title">
               {v.label}: <span class="panel__voice">{v.voiceLine}</span>
@@ -97,7 +97,7 @@ const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } 
               {v.id === 'film' && (
                 <div class="panel__reel" aria-hidden="true">
                   <span class="panel__reel-ring" />
-                  <span class="panel__reel-label mono">1931 · UNIVERSAL</span>
+                  <span class="panel__reel-label mono">1931 · FILM</span>
                 </div>
               )}
             </div>
@@ -338,16 +338,6 @@ const skin = { novel: 'skin-book', film: 'skin-film', robot: 'skin-blueprint' } 
     font-size: 0.7rem;
     letter-spacing: 0.16em;
     color: var(--film-sepia);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .panel__reel-ring {
-      animation: reel-spin 14s linear infinite;
-    }
-  }
-  @keyframes reel-spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   .filmstrip {

@@ -29,7 +29,7 @@ To test the production build including the server endpoint, use the Vercel CLI (
 
 | Path | What lives there |
 | --- | --- |
-| `src/pages/` | Routes: `/`, `/talk`, `/three-versions`, `/build-log`, `/about`, `404`, `api/creature.ts` (Talk page), and `api/creature-voice.ts` (robot) |
+| `src/pages/` | Routes: `/`, `/talk`, `/three-versions`, `/build-log`, `/about`, `/credits`, `404`, `api/creature.ts` (Talk page), and `api/creature-voice.ts` (robot) |
 | `src/layouts/BaseLayout.astro` | Shared head metadata, header, footer, skip link |
 | `src/components/` | Reusable UI: header, footer, theme toggle, mobile nav, cards, tabs, citations, build-log entries |
 | `src/components/conversation/` | The Talk to the Creature interface |
@@ -40,11 +40,14 @@ To test the production build including the server endpoint, use the Vercel CLI (
 | `scripts/generate-images.mjs` | Regenerates the PNG favicons and social image from SVG |
 | `docs/PHASE-2.md` | How the Gemini voice works: endpoints, environment variables, safeguards |
 | `pi/` | Raspberry Pi robot: `robot_voice.py`, systemd service, setup guide (`pi/README.md`) |
+| `arduino/wheels/` | Arduino UNO wheel control (IR remote + L293D): wiring and power in its README |
 
 ## Editing content
 
 - **Your name, course, institution:** `src/data/site.ts`. They appear in the footer and on the About page.
-- **Build log entries, photos, video:** `src/data/buildLog.ts`. Put media in `public/build-log/`. Only mark work `complete` once it is done, and give it a real date.
+- **Robot parts:** `src/data/buildLog.ts`.
+- **Build Log photos:** put them in `src/assets/media/` and list them in `src/data/media.ts`; Astro makes optimized copies. **Videos:** `public/media/`, listed in the same file. Instructions are at the top of `media.ts`.
+- **Credits, licenses, and privacy:** `src/pages/credits.astro`. The code is MIT-licensed (`LICENSE`).
 - **Works Cited:** `src/data/citations.ts`. Entries are structured data and are formatted to MLA 9 automatically.
 - **The three versions, quotes, and comparison table:** `src/data/versions.ts`.
 

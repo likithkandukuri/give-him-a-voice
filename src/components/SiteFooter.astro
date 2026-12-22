@@ -3,7 +3,6 @@ import SiteLogo from './SiteLogo.astro';
 import StitchDivider from './StitchDivider.astro';
 import { navigation, site } from '../data/site';
 
-const credit = [site.author, site.course, site.institution].filter(Boolean).join(' · ');
 ---
 
 <footer class="site-footer">
@@ -41,13 +40,17 @@ const credit = [site.author, site.course, site.institution].filter(Boolean).join
         <li>
           <a href="/about#works-cited" class="text-link">Full Works Cited</a>
         </li>
+        <li>
+          <a href="/credits" class="text-link">Credits, legal &amp; privacy</a>
+        </li>
       </ul>
     </div>
   </div>
 
   <div class="page-container site-footer__base">
     <p>
-      {credit ? `${credit} · ` : ''}{site.year}. A student project, not affiliated with Universal Pictures.
+      © {site.year} {site.author}{site.course ? ` · ${site.course}` : ''}. A student project, not affiliated with or
+      endorsed by any company named on this site.
     </p>
     <a href="#top" class="text-link">Back to top</a>
   </div>

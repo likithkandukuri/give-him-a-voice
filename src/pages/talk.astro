@@ -53,10 +53,15 @@ import CreatureChat from '../components/conversation/CreatureChat.astro';
 
         <div class="card p-6">
           <h2 class="aside-title">Privacy</h2>
-          <p class="aside-text">
-            Your messages are sent to Google Gemini to make a reply. Nothing is saved on this site. The mic asks
-            permission first, and some browsers turn speech into text online.
-          </p>
+          <ul class="aside-list" role="list">
+            <li>
+              What you type or say is sent to Google’s Gemini API to make his reply. This site uses Gemini’s free tier,
+              so Google may use it to improve its products. Please don’t share personal information.
+            </li>
+            <li>Nothing is saved on this site: no accounts, no ads, no tracking cookies.</li>
+            <li>The mic uses your browser’s speech recognition, which may send audio to your browser’s provider.</li>
+          </ul>
+          <a href="/credits#privacy" class="text-link mt-3 inline-block text-sm">Full privacy details</a>
         </div>
       </aside>
     </div>
@@ -68,9 +73,14 @@ import CreatureChat from '../components/conversation/CreatureChat.astro';
     font-size: 1.25rem;
     margin-bottom: 0.6rem;
   }
-  .aside-text {
+  .aside-text,
+  .aside-list {
     font-size: 0.925rem;
     color: var(--ink-soft);
+  }
+  .aside-list {
+    display: grid;
+    gap: 0.6rem;
   }
   .whatif {
     padding: 1.5rem;

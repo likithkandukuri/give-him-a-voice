@@ -1,8 +1,15 @@
 ---
 /**
- * Blueprint drawing of the robot, with glowing circuit traces.
- * `labels` adds callouts mapping each part to the creature's body.
- * Decorative detail is aria-hidden; the <title> describes the drawing.
+ * Blueprint side view of the finished robot, drawn from the build photos:
+ * a two-level green paper body on a 2-wheel chassis.
+ *   Lower level: chassis plate, wheel with hub, front caster, IR receiver, UNO,
+ *   breadboard with the L293D, 4×AA pack.
+ *   Upper level (on pillars): USB mic, Raspberry Pi 5 with fan, USB sound card,
+ *   button + LED board, power bank, and a plain generic figure on top.
+ *   Orientation: the BACK is on the left, the FRONT on the right.
+ *   Both speakers are mounted together on the back pillar's outer face, between the levels.
+ *   The caster and IR receiver are at the front; the drive wheel sits toward the middle.
+ * `labels` adds the body-part callouts. Decorative detail is aria-hidden; the <title> describes it.
  */
 interface Props {
   labels?: boolean;
@@ -12,85 +19,110 @@ interface Props {
 }
 const { labels = true, id = 'schematic', class: className } = Astro.props;
 
+/** Body-part callouts: leader path, then label position. */
 const callouts = [
-  { d: 'M208 50 L262 30 H300', x: 304, y: 34, anchor: 'start', text: 'MIC · EARS' },
-  { d: 'M262 252 L300 236 H322', x: 326, y: 240, anchor: 'start', text: 'PI · BRAIN' },
-  { d: 'M146 204 L104 186 H82', x: 78, y: 190, anchor: 'end', text: 'SPEAKER · VOICE' },
-  { d: 'M140 276 L104 290 H82', x: 78, y: 294, anchor: 'end', text: 'BATTERY · SPARK' },
-  { d: 'M276 360 L300 378 H322', x: 326, y: 382, anchor: 'start', text: 'WHEELS · LEGS' },
-  { d: 'M150 92 L104 110 H82', x: 78, y: 114, anchor: 'end', text: 'STITCHES · SKIN' },
+  { d: 'M188 134 L118 116 H96', x: 92, y: 120, anchor: 'end', text: 'MIND' },
+  { d: 'M136 148 H96', x: 92, y: 152, anchor: 'end', text: 'EARS' },
+  { d: 'M166 178 L122 188 H96', x: 92, y: 192, anchor: 'end', text: 'BRAIN' },
+  { d: 'M113 238 H96', x: 92, y: 236, anchor: 'end', text: 'VOICE', note: '(2 SPEAKERS, BACK)' },
+  { d: 'M182 284 L132 308 H96', x: 92, y: 312, anchor: 'end', text: 'MUSCLES' },
+  { d: 'M284 172 V104', x: 278, y: 100, anchor: 'end', text: 'PUSH-TO-TALK' },
+  { d: 'M300 170 V92', x: 306, y: 92, anchor: 'start', text: 'HEART' },
+  { d: 'M362 120 L398 108 H428', x: 432, y: 112, anchor: 'start', text: 'SKIN' },
+  { d: 'M366 292 L400 306 H428', x: 432, y: 310, anchor: 'start', text: 'SPARK' },
+  { d: 'M186 336 L124 352 H96', x: 92, y: 356, anchor: 'end', text: 'LEGS' },
 ];
 ---
 
 <svg
   class:list={['schematic', className]}
-  viewBox={labels ? '-46 0 482 400' : '96 24 208 368'}
+  viewBox={labels ? '-40 70 534 312' : '104 100 326 266'}
   role="img"
   aria-labelledby={`${id}-title`}
 >
   <title id={`${id}-title`}>
-    Blueprint of the robot: a stitched head with a microphone, a body with a speaker, a Raspberry Pi, and a
-    battery inside, on two wheels.
+    Blueprint side view of the robot: a two-level green body on two wheels. The lower level holds the Arduino UNO,
+    the motor driver, and the batteries; the top level holds the Raspberry Pi 5, microphone, push button, LED, power
+    bank, and a small figure. Two speakers are mounted together at the back; the caster and IR receiver are at the
+    front.
   </title>
   <defs>
     <filter id={`${id}-glow`} x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2.4" result="blur"></feGaussianBlur>
+      <feGaussianBlur stdDeviation="2.2" result="blur"></feGaussianBlur>
       <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
     </filter>
   </defs>
 
+  <!-- Ground -->
+  <path d="M110 360 H420" class="sc-ground"></path>
+
+  <!-- Green paper body: two deck plates on pillars -->
+  <g class="sc-paper">
+    <rect x="135" y="292" width="245" height="10" rx="4"></rect>
+    <rect x="145" y="196" width="10" height="96"></rect>
+    <rect x="362" y="196" width="10" height="96"></rect>
+    <rect x="130" y="186" width="255" height="10" rx="4"></rect>
+  </g>
+
   <g class="sc-body">
-    <!-- Microphone -->
-    <rect x="192" y="34" width="16" height="28" rx="8"></rect>
-    <path d="M200 62 V70"></path>
-    <!-- Head -->
-    <rect x="150" y="70" width="100" height="78" rx="14"></rect>
-    <!-- Neck and body -->
-    <rect x="186" y="148" width="28" height="12" rx="3"></rect>
-    <rect x="120" y="160" width="160" height="150" rx="18"></rect>
-    <!-- Chassis and wheels -->
-    <rect x="108" y="310" width="184" height="20" rx="6"></rect>
-    <circle cx="150" cy="352" r="26"></circle>
-    <circle cx="250" cy="352" r="26"></circle>
-    <circle cx="150" cy="352" r="6"></circle>
-    <circle cx="250" cy="352" r="6"></circle>
-    <path d="M150 326 V378 M124 352 H176 M250 326 V378 M224 352 H276" class="sc-faint"></path>
-    <!-- Speaker grille -->
-    <circle cx="168" cy="204" r="22"></circle>
-    <circle cx="168" cy="204" r="13" class="sc-faint"></circle>
-    <circle cx="168" cy="204" r="4" class="sc-faint"></circle>
-    <!-- Battery -->
-    <rect x="140" y="262" width="54" height="26" rx="4"></rect>
-    <path d="M194 270 h5 v10 h-5 M150 275 h10 M155 270 v10 M176 275 h10" class="sc-faint"></path>
+    <!-- Drive wheel with hub toward the middle, and the caster at the front -->
+    <circle cx="215" cy="328" r="30"></circle>
+    <circle cx="215" cy="328" r="23" class="sc-faint"></circle>
+    <path d="M346 302 V326 H358 V302" class="sc-faint"></path>
+    <circle cx="352" cy="346" r="13"></circle>
+
+    <!-- Lower level: UNO, breadboard with L293D, 4×AA pack, IR receiver at the front edge -->
+    <path d="M373 292 V283 A3.5 3.5 0 0 1 380 283 V292"></path>
+    <rect x="160" y="270" width="74" height="22" rx="2"></rect>
+    <path d="M166 274 H228 M166 288 H200" class="sc-faint"></path>
+    <rect x="240" y="272" width="56" height="20" rx="2"></rect>
+    <path d="M246 276 h4 M246 288 h4 M282 276 h4 M282 288 h4" class="sc-faint"></path>
+    <rect x="258" y="276" width="18" height="11" rx="1" class="sc-chip"></rect>
+    <rect x="304" y="268" width="66" height="24" rx="3"></rect>
+    <path d="M320 268 V292 M337 268 V292 M354 268 V292" class="sc-faint"></path>
+
+    <!-- Two speakers mounted on the back pillar's outer face: one in front, one offset behind it -->
+    <rect x="113" y="206" width="24" height="74" rx="4" class="sc-faint"></rect>
+    <rect x="121" y="200" width="24" height="74" rx="4" class="sc-speaker"></rect>
+    <circle cx="133" cy="222" r="7" class="sc-faint"></circle>
+    <circle cx="133" cy="252" r="7" class="sc-faint"></circle>
+
+    <!-- Top level: mic, Pi 5 with fan, USB sound card, button + LED board, power bank -->
+    <path d="M142 186 V154"></path>
+    <circle cx="142" cy="148" r="6"></circle>
+    <rect x="156" y="160" width="78" height="26" rx="3"></rect>
+    <circle cx="192" cy="173" r="9" class="sc-faint"></circle>
+    <path d="M192 164 V182 M183 173 H201" class="sc-faint"></path>
+    <path d="M216 164 h12 M216 170 h12" class="sc-faint"></path>
+    <rect x="238" y="172" width="28" height="10" rx="2"></rect>
+    <rect x="272" y="168" width="40" height="18" rx="2"></rect>
+    <circle cx="284" cy="177" r="4.5"></circle>
+    <rect x="318" y="164" width="62" height="22" rx="4"></rect>
+
+    <!-- A plain figure standing on top (generic silhouette only) -->
+    <circle cx="350" cy="119" r="11"></circle>
+    <rect x="340" y="132" width="20" height="32" rx="8"></rect>
   </g>
 
-  <!-- Raspberry Pi, drawn dashed because it sits inside the body -->
-  <g class="sc-chip">
-    <rect x="214" y="234" width="48" height="36" rx="3"></rect>
-    <path d="M220 234 v-5 M228 234 v-5 M236 234 v-5 M244 234 v-5 M252 234 v-5 M220 270 v5 M228 270 v5 M236 270 v5 M244 270 v5 M252 270 v5"></path>
+  <!-- Wheel hub -->
+  <circle cx="215" cy="328" r="8" class="sc-hub"></circle>
+
+  <!-- The mind: an online connection rising from the Pi -->
+  <g class="sc-mind">
+    <path d="M182 144 A14 14 0 0 1 202 144"></path>
+    <path d="M176 138 A22 22 0 0 1 208 138"></path>
   </g>
 
-  <!-- Stitched seams -->
-  <g class="sc-seam">
-    <path d="M160 86 H240 M168 80 l4 12 M184 80 l4 12 M200 80 l4 12 M216 80 l4 12 M232 80 l4 12"></path>
-    <path d="M232 168 V226 M226 176 l12 4 M226 192 l12 4 M226 208 l12 4"></path>
-    <path d="M130 236 L206 300 M140 236 l-2 12 M158 251 l-2 12 M176 266 l-2 12 M194 281 l-2 12"></path>
-  </g>
-
-  <!-- Circuit traces: mic, speaker, battery, and wheels all wired to the Pi -->
+  <!-- Wires: power bank to Pi, Pi to button board, sound card to the speakers, AA to the breadboard -->
   <g class="sc-traces" filter={`url(#${id}-glow)`}>
-    <path d="M200 70 V100 H262 V234"></path>
-    <path d="M214 250 H200 V204 H190"></path>
-    <path d="M214 262 H194"></path>
-    <path d="M238 270 V300 H250 V326"></path>
+    <path d="M330 164 C306 140 246 140 222 160"></path>
+    <path d="M234 166 C250 158 262 160 272 170"></path>
+    <path d="M238 180 C220 206 176 214 145 216"></path>
+    <path d="M304 282 H296"></path>
   </g>
 
-  <!-- Eyes -->
-  <g class="sc-eyes" filter={`url(#${id}-glow)`}>
-    <circle cx="182" cy="114" r="7"></circle>
-    <circle cx="218" cy="114" r="7"></circle>
-  </g>
-  <path d="M184 132 H216" class="sc-mouth"></path>
+  <!-- The green LED -->
+  <circle cx="300" cy="175" r="3.5" class="sc-led" filter={`url(#${id}-glow)`}></circle>
 
   {
     labels && (
@@ -101,9 +133,14 @@ const callouts = [
             <text x={c.x} y={c.y} text-anchor={c.anchor}>
               {c.text}
             </text>
+            {c.note && (
+              <text x={c.x} y={c.y + 14} text-anchor={c.anchor} class="sc-note">
+                {c.note}
+              </text>
+            )}
           </>
         ))}
-        <text x="-40" y="396" class="sc-stamp">DWG GHAV-03 · REV A · IN PROGRESS</text>
+        <text x="96" y="378" class="sc-stamp">DWG GHAV-03 · REV B · BUILT</text>
       </g>
     )
   }
@@ -116,44 +153,53 @@ const callouts = [
     height: auto;
     overflow: visible;
   }
+  .sc-ground {
+    stroke: var(--bp-line);
+    stroke-width: 1;
+    stroke-dasharray: 4 5;
+  }
+  .sc-paper rect {
+    fill: rgb(143 240 180 / 0.12);
+    stroke: var(--bp-glow);
+    stroke-width: 1.4;
+  }
   .sc-body :is(rect, circle, path) {
     fill: none;
     stroke: var(--bp-text);
-    stroke-width: 1.6;
+    stroke-width: 1.5;
     stroke-linejoin: round;
     stroke-linecap: round;
-    opacity: 0.9;
   }
   .sc-body .sc-faint {
-    opacity: 0.45;
+    opacity: 0.5;
   }
-  .sc-chip :is(rect, path) {
-    fill: rgb(143 240 180 / 0.08);
-    stroke: var(--bp-glow);
-    stroke-width: 1.4;
-    stroke-dasharray: 3 3;
+  .sc-body .sc-speaker {
+    fill: var(--bp-bg);
   }
-  .sc-seam path {
+  .sc-body .sc-chip {
+    fill: rgb(227 239 231 / 0.25);
+  }
+  .sc-hub {
     fill: none;
     stroke: #e2bd6e;
+    stroke-width: 2;
+  }
+  .sc-mind path {
+    fill: none;
+    stroke: var(--bp-glow);
     stroke-width: 1.6;
     stroke-linecap: round;
   }
   .sc-traces path {
     fill: none;
     stroke: var(--bp-glow);
-    stroke-width: 1.8;
-    stroke-linejoin: round;
-    stroke-dasharray: 7 5;
-  }
-  .sc-eyes circle {
-    fill: var(--bp-glow);
-  }
-  .sc-mouth {
-    stroke: var(--bp-text);
-    stroke-width: 1.6;
+    stroke-width: 1.5;
     stroke-linecap: round;
-    opacity: 0.7;
+    stroke-dasharray: 6 5;
+    opacity: 0.85;
+  }
+  .sc-led {
+    fill: var(--bp-glow);
   }
   .sc-leader {
     fill: none;
@@ -163,22 +209,29 @@ const callouts = [
   }
   .sc-labels text {
     font-family: var(--font-mono);
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
     letter-spacing: 0.08em;
     fill: var(--bp-glow);
   }
+  .sc-labels .sc-note {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
   .sc-labels .sc-stamp {
     font-size: 10px;
+    font-weight: 400;
     fill: var(--bp-muted);
   }
 
+  /* Calm motion: current drifts slowly along the wires; the LED breathes. */
   @media (prefers-reduced-motion: no-preference) {
     .sc-traces path {
-      animation: trace-flow 1.6s linear infinite;
+      animation: trace-flow 3.5s linear infinite;
     }
-    .sc-eyes circle {
-      animation: glow-pulse 3.2s ease-in-out infinite;
+    .sc-led {
+      animation: glow-pulse 4s ease-in-out infinite;
     }
   }
 </style>

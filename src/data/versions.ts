@@ -23,7 +23,7 @@ export interface CreatureVersion {
   quote: { text: string; cite?: string; speaker: string };
   /** Film only: key scenes shown as frames on a film strip. */
   frames?: { cite?: string; title: string; text: string; kind: 'bolt' | 'flower' | 'torch' }[];
-  /** Status note for work that is still in progress. */
+  /** Short status note linking to the Build Log. */
   status?: string;
 }
 
@@ -99,15 +99,15 @@ export const versions: CreatureVersion[] = [
     medium: 'Robot',
     voiceLine: 'It is built to talk back.',
     paragraphs: [
-      'I’m making its body look stitched together on purpose, so people have to deal with how it looks first.',
-      'But when you talk to it, it will talk back as the creature from the book. That is basically interface, the way a person and a made thing connect with each other.',
-      'To be honest, the voice will come from AI and not a real mind.',
+      'I made its body look stitched together on purpose, so people have to deal with how it looks first.',
+      'But when you talk to it, it talks back as the creature from the book. That is basically interface, the way a person and a made thing connect with each other.',
+      'To be honest, the voice is coming from AI and not a real mind.',
     ],
     quote: {
       text: 'My robot is my way of giving the creature his voice back.',
       speaker: 'Likith Kumar Kandukuri',
     },
-    status: 'In progress · see the Build Log',
+    status: 'Built · see the Build Log',
   },
 ];
 

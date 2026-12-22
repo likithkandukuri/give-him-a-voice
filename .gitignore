@@ -19,3 +19,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Original phone photos (full size, with metadata). The site uses the converted copies in src/assets/media/.
+media-originals/

@@ -7,6 +7,8 @@ import { worksCited } from '../data/citations';
 import { sortCitations } from '../lib/mla';
 import { tornClip } from '../lib/torn';
 import { site } from '../data/site';
+import { Image } from 'astro:assets';
+import { makerPhoto } from '../data/media';
 
 const entries = sortCitations(worksCited);
 const noteClip = tornClip(41, { depth: 10, steps: 40 });
@@ -22,7 +24,8 @@ const readingPath = [
   title="About"
   description="Artist statement and Works Cited for Give Him a Voice, a Frankenstein project by Likith Kumar Kandukuri."
 >
-  <section class="page-container pt-12 pb-4 sm:pt-16">
+  <section class="page-container intro pt-12 pb-4 sm:pt-16">
+    <div class="intro__text">
     <SectionHeading level={1} eyebrow="About the project" title="Why give him a voice?" />
     <dl class="facts">
       <div>
@@ -38,6 +41,18 @@ const readingPath = [
         <dd>{site.institution}</dd>
       </div>
     </dl>
+    </div>
+    <figure class="maker">
+      <span class="maker__tape" aria-hidden="true"></span>
+      <Image
+        src={makerPhoto}
+        alt="Likith Kumar Kandukuri with his robot creature."
+        widths={[320, 480, 640]}
+        sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 18rem, 70vw"
+        class="maker__img"
+      />
+      <figcaption class="maker__caption">Me with the finished creature</figcaption>
+    </figure>
   </section>
 
   <!-- Where it started -->
@@ -57,7 +72,7 @@ const readingPath = [
           Now that I think about it, that is crazy, because the movie took away the one thing that made him human, his
           voice.
         </li>
-        <li>That is why I am building my own creature, a robot on wheels with a speaker connected to AI so it can talk back.</li>
+        <li>That is why I built my own creature, a robot on wheels with a speaker connected to AI so it can talk back.</li>
       </ol>
     </div>
   </section>
@@ -77,10 +92,10 @@ const readingPath = [
             talk and act on its own, are you going to take care of it or walk away like Victor did?
           </p>
           <p>
-            To be honest, my robot’s voice will come from AI and not a real mind, so it is kind of the opposite of the
+            To be honest, my robot’s voice is coming from AI and not a real mind, so it is kind of the opposite of the
             book, where he had a real mind and nobody listened.
           </p>
-          <p class="note__vow">But this time I will take full responsibility for what I make.</p>
+          <p class="note__vow">But this time I will take full responsibility for what I made.</p>
           <div class="note__sign">
             <span class="note__name">{site.author}</span>
             <svg class="note__swash" viewBox="0 0 260 24" aria-hidden="true">
@@ -113,8 +128,10 @@ const readingPath = [
     <div class="made skin-blueprint">
       <h2 id="made-heading" class="bp-label">How this site is made</h2>
       <p>
-        Built with Astro and hand-drawn SVG. The type is Fraunces, Inter, and JetBrains Mono. The creature’s chat uses
-        Google Gemini, an AI, to answer in his voice, and nothing you type is saved on this site.
+        Built with Astro and Tailwind CSS, with original hand-drawn SVG drawings and my own photos of the robot. The type
+        is Fraunces, Inter, and JetBrains Mono. The creature’s chat uses Google Gemini, an AI, to answer in his voice,
+        and nothing you type is saved on this site. Everything used is listed on the
+        <a href="/credits" class="made__link">Credits</a> page.
       </p>
     </div>
   </section>
@@ -136,6 +153,62 @@ const readingPath = [
 </BaseLayout>
 
 <style>
+  /* Title and facts beside the maker's photo */
+  .intro {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 52rem) {
+    .intro {
+      grid-template-columns: 1fr auto;
+      gap: 3.5rem;
+    }
+  }
+  .maker {
+    position: relative;
+    justify-self: center;
+    width: min(70vw, 18rem);
+    padding: 0.7rem 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-lift);
+    transform: rotate(1.2deg);
+  }
+  @media (min-width: 64rem) {
+    .maker {
+      width: 20rem;
+    }
+  }
+  .maker__tape {
+    position: absolute;
+    z-index: 1;
+    top: -0.8rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.6rem;
+    background: color-mix(in srgb, var(--brass-soft) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+    transform: translateX(-50%) rotate(-3deg);
+  }
+  .maker :global(.maker__img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0.15rem;
+  }
+  .maker__caption {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.98rem;
+    color: var(--ink-soft);
+  }
+
   .facts {
     display: flex;
     flex-wrap: wrap;
@@ -192,6 +265,10 @@ const readingPath = [
     margin-top: 0.6rem;
     font-size: 0.95rem;
     color: var(--bp-text);
+  }
+  .made__link {
+    color: var(--bp-glow);
+    text-underline-offset: 0.2em;
   }
 
   /* The note: torn, taped, ruled */

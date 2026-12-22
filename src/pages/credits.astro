@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { site } from '../data/site';
+
+const hardware = [
+  'Raspberry Pi 5',
+  'USB microphone',
+  'Waveshare USB sound card + two speakers',
+  'Push button',
+  'Green LED + 220 Ω resistor',
+  'Breadboards and jumper wires',
+  'ELEGOO UNO R3 (Arduino-compatible)',
+  'L293D motor driver',
+  'IR receiver module + ELEGOO remote',
+  '2-wheel robot chassis with TT motors and caster',
+  'INIU power bank',
+  '4×AA batteries',
+  'A “Patchwork Frankenstein” Funko POP! figure',
+  'Cardboard and green paper',
+];
+
+/** Licenses as stated in each project's own repository or package metadata. */
+const software = [
+  { name: 'Raspberry Pi OS', note: 'Debian-based; each package carries its own license' },
+  { name: 'Python', note: 'Python Software Foundation License 2.0' },
+  { name: 'gpiozero', note: 'BSD 3-Clause' },
+  { name: 'espeak-ng', note: 'GPL-3.0-or-later' },
+  { name: 'ALSA utilities (arecord, aplay)', note: 'GPL-2.0' },
+  { name: 'requests', note: 'Apache-2.0' },
+  { name: 'python-dotenv', note: 'BSD 3-Clause' },
+  { name: 'Arduino IDE', note: 'AGPL-3.0' },
+  { name: 'IRremote library by Armin Joachimsmeyer', note: 'MIT' },
+  { name: 'Astro', note: 'MIT' },
+  { name: 'Tailwind CSS', note: 'MIT' },
+  { name: 'sharp (image processing for Astro)', note: 'Apache-2.0' },
+  { name: 'Vercel', note: 'hosting, under Vercel’s terms' },
+  { name: 'GitHub', note: 'code hosting, under GitHub’s terms' },
+  { name: 'Google Gemini API', note: 'the creature’s voice, under the Gemini API terms' },
+  { name: 'Claude by Anthropic', note: 'AI coding help while building the site and robot code' },
+];
+
+const fonts = [
+  { name: 'Fraunces', note: 'SIL Open Font License 1.1' },
+  { name: 'Inter', note: 'SIL Open Font License 1.1' },
+  { name: 'JetBrains Mono', note: 'SIL Open Font License 1.1' },
+];
+---
+
+<BaseLayout
+  title="Credits"
+  description="Hardware, software, fonts, sources, trademarks, copyright, and privacy for Give Him a Voice."
+>
+  <section class="page-container pt-12 pb-20 sm:pt-16">
+    <SectionHeading level={1} eyebrow="Credits & legal" title="Credits">
+      <p>Everything this project was built with, and the fine print.</p>
+    </SectionHeading>
+
+    <div class="credits">
+      <section aria-labelledby="hardware">
+        <h2 id="hardware">Hardware</h2>
+        <ul class="credits__list credits__list--cols" role="list">
+          {hardware.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="software">
+        <h2 id="software">Software &amp; services</h2>
+        <dl class="credits__table">
+          {
+            software.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.note}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="fonts">
+        <h2 id="fonts">Fonts</h2>
+        <dl class="credits__table">
+          {
+            fonts.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.note}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="credits__note">All three are self-hosted through Fontsource, so no font is loaded from another site.</p>
+      </section>
+
+      <section aria-labelledby="sources">
+        <h2 id="sources">Sources</h2>
+        <p>
+          Every quotation is cited in MLA style. The full list is in the{' '}
+          <a href="/about#works-cited" class="text-link">Works Cited</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="trademarks">
+        <h2 id="trademarks">Trademarks</h2>
+        <p>
+          Raspberry Pi, Arduino, ELEGOO, Waveshare, INIU, Funko and Funko POP!, Google Gemini, Universal, and other
+          names are trademarks of their owners. This is a student project and is not affiliated with or endorsed by any
+          of them. The Funko figure was bought and used as part of the robot’s body.
+        </p>
+      </section>
+
+      <section aria-labelledby="copyright">
+        <h2 id="copyright">Copyright &amp; fair use</h2>
+        <p>
+          Mary Shelley’s <cite>Frankenstein</cite> (1818) is in the public domain. Short quotations from the novel, the
+          1931 film, and the scholars cited are used for commentary and education, with citations. No film stills or
+          studio images are used. All drawings on this site are original, and all photos and video are my own. The
+          background music in the video is a royalty-free track from Pixabay.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <ul class="credits__list" role="list">
+          <li>
+            Messages typed or spoken to the creature are sent to Google’s Gemini API to make a reply. This site uses
+            Gemini’s free tier, so Google may use what you send to improve its products. Please don’t share personal
+            information.
+          </li>
+          <li>
+            Nothing is saved on this site: no accounts, no ads, no tracking cookies, and no analytics. The site never
+            stores your conversation.
+          </li>
+          <li>
+            Your browser remembers two settings on your own device: light or dark mode, and whether “Read aloud” is on.
+            They are never sent anywhere.
+          </li>
+          <li>
+            To stop abuse, the server keeps visitors’ IP addresses in memory for up to an hour to limit how many
+            questions can be asked. They are never written to disk. Like any website, the host (Vercel) also keeps
+            standard technical request logs.
+          </li>
+          <li>
+            The mic button uses your browser’s speech recognition, which may send audio to your browser’s provider.
+            “Read aloud” uses your browser’s built-in voice.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="my-work">
+        <h2 id="my-work">My work</h2>
+        <p>
+          © {site.year} {site.author}. The code is released under the MIT License (see the LICENSE file in the
+          repository). The license covers the code only; the writing, drawings, photos, and video are not covered by it.
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .credits {
+    display: grid;
+    gap: 2.75rem;
+    max-width: 46rem;
+    margin-top: 3rem;
+  }
+  .credits h2 {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--stitch) 55%, transparent);
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+  }
+  .credits p,
+  .credits li,
+  .credits dd {
+    color: var(--ink-soft);
+  }
+  .credits__list {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    list-style: '–  ';
+  }
+  @media (min-width: 40rem) {
+    .credits__list--cols {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: 2rem;
+    }
+  }
+  .credits__table {
+    display: grid;
+  }
+  .credits__table > div {
+    display: grid;
+    gap: 0.1rem 1.5rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 40rem) {
+    .credits__table > div {
+      grid-template-columns: 17rem 1fr;
+    }
+  }
+  .credits__table dt {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .credits__note {
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+  }
+</style>

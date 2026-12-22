@@ -117,9 +117,6 @@ import { LIMITS } from '../../lib/creature/validation';
     .composer__mic[aria-pressed='true']::after {
       animation-delay: 0.8s;
     }
-    .composer__mic:not([aria-pressed='true']):not([aria-disabled='true']) {
-      animation: mic-invite 3.6s ease-in-out infinite;
-    }
   }
   @keyframes mic-pulse {
     from {
@@ -131,16 +128,7 @@ import { LIMITS } from '../../lib/creature/validation';
       transform: scale(1.9);
     }
   }
-  @keyframes mic-invite {
-    0%,
-    70%,
-    100% {
-      box-shadow: 0 0 0 0 transparent;
-    }
-    80% {
-      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
-    }
-  }
+
   .composer__mic[aria-disabled='true'] {
     opacity: 0.5;
     cursor: not-allowed;

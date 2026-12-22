@@ -182,8 +182,8 @@ def speak(text: str) -> None:
                 log(f"Piper didn't work ({error.__class__.__name__}), so using espeak-ng.")
 
         try:
-            # A deep, slow voice: low pitch (-p) and a slower speed (-s, words per minute).
-            subprocess.run(["espeak-ng", "-v", "en-us", "-s", "125", "-p", "20", "-w", str(wav), "--stdin"],
+            # The settings used on the robot: speed 140 wpm (-s), pitch 30 (-p), amplitude 200 (-a).
+            subprocess.run(["espeak-ng", "-v", "en-us", "-s", "140", "-p", "30", "-a", "200", "-w", str(wav), "--stdin"],
                            input=text.encode(), check=True, capture_output=True, timeout=60)
             play(wav)
         except (subprocess.SubprocessError, OSError) as error:

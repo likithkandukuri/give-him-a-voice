@@ -63,37 +63,4 @@ const { kind, class: className } = Astro.props;
   .film-pic .film-pic__flame {
     fill: rgb(236 231 219 / 0.16);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .film-pic__bolt {
-      animation: bolt-flicker 4s steps(1) infinite;
-    }
-    .film-pic__flame {
-      transform-origin: 50% 100%;
-      transform-box: fill-box;
-      animation: flame 1.4s ease-in-out infinite alternate;
-    }
-  }
-  @keyframes bolt-flicker {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    88% {
-      opacity: 0.35;
-    }
-    90% {
-      opacity: 1;
-    }
-    93% {
-      opacity: 0.5;
-    }
-  }
-  @keyframes flame {
-    from {
-      transform: scaleY(0.88) skewX(-4deg);
-    }
-    to {
-      transform: scaleY(1) skewX(3deg);
-    }
-  }
 </style>

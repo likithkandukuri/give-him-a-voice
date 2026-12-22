@@ -200,18 +200,4 @@ const clip = variant === 'book' ? tornClip(seed) : undefined;
     font-size: 0.78rem;
     color: var(--bp-muted);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .pq__caret {
-      animation: caret 1.1s steps(1) infinite;
-    }
-  }
-  @keyframes caret {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
 </style>

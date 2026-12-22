@@ -42,7 +42,7 @@ const firstFrame = v.frames?.[0];
       </h3>
       <p class="vcard__voice">{v.voiceLine}</p>
       {v.id === 'film' && firstFrame?.cite && <span class="timecode mt-1 self-start">{firstFrame.cite}</span>}
-      {v.id === 'robot' && <p class="bp-label">Status: in progress</p>}
+      {v.id === 'robot' && <p class="bp-label">Status: built</p>}
       <span class="vcard__more" aria-hidden="true">{more} →</span>
     </div>
 
@@ -56,17 +56,17 @@ const firstFrame = v.frames?.[0];
     transition: transform 0.5s var(--ease-quill);
   }
   .vcard-wrap--novel {
-    --tilt: -1deg;
+    --tilt: -0.5deg;
   }
   .vcard-wrap--film {
-    --tilt: 0.6deg;
+    --tilt: 0.3deg;
   }
   .vcard-wrap--robot {
-    --tilt: -0.4deg;
+    --tilt: 0deg;
   }
   .vcard-wrap:hover,
   .vcard-wrap:focus-within {
-    transform: translateY(-8px) rotate(var(--tilt));
+    transform: translateY(-4px) rotate(var(--tilt));
   }
   .vcard {
     position: relative;

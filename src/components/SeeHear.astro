@@ -52,9 +52,11 @@ const bars = barHeights(22, 13);
               )}
               {v.id === 'film' && (
                 <svg viewBox="0 0 120 90" class="sh__svg">
-                  <path class="sh-film" d="M42 10 H78 V20 H42 Z M42 20 V54 Q60 66 78 54 V20" />
-                  <path class="sh-film" d="M46 32 H74 M52 46 H68 M36 58 h6 M78 58 h6" />
-                  <path class="sh-film" d="M14 88 Q24 66 46 62 H74 Q96 66 106 88" />
+                  {/* A projector beam on a blank screen: what the audience gets is an image. */}
+                  <path class="sh-film" d="M56 10 H112 V58 H56 Z" />
+                  <path class="sh-film sh-beam" d="M20 70 L56 14 M20 70 L56 54" />
+                  <path class="sh-film" d="M6 64 H24 V82 H6 Z M10 82 V88 M20 82 V88" />
+                  <circle class="sh-film" cx="15" cy="73" r="4" />
                 </svg>
               )}
               {v.id === 'robot' && <RobotSchematic labels={false} id="sh-robot" class="sh__robot" />}
@@ -213,6 +215,10 @@ const bars = barHeights(22, 13);
     stroke: var(--film-silver);
     stroke-width: 2.2;
   }
+  .sh-beam {
+    stroke-dasharray: 3 4;
+    opacity: 0.7;
+  }
   .sh-ink {
     stroke: var(--book-annot);
     stroke-width: 2;
@@ -260,7 +266,7 @@ const bars = barHeights(22, 13);
 
   @media (prefers-reduced-motion: no-preference) {
     .sh:has(#sh-hear:checked) .sh__bars span {
-      animation: level 0.9s ease-in-out infinite alternate;
+      animation: level 1.6s ease-in-out infinite alternate;
       animation-delay: calc(var(--i) * -0.13s);
     }
     .sh:has(#sh-hear:checked) .sh-ink {

@@ -6,9 +6,9 @@ You need:
 
 - a Raspberry Pi 5 running Raspberry Pi OS Lite (64-bit)
 - a USB microphone
-- a speaker (for now the Pi's default output; a USB sound card comes later)
+- a Waveshare USB sound card with two speakers
 - a push button
-- an LED and a 330 Ω resistor
+- an LED and a 220 Ω resistor
 - jumper wires
 - your phone's hotspot
 
@@ -73,7 +73,7 @@ venv/bin/pip install -r requirements.txt
 | Part | Connect | Physical pins |
 | --- | --- | --- |
 | Button | one leg to **GPIO17**, the other leg to **GND** | pin 11 and pin 9 |
-| LED | **GPIO27** → 330 Ω resistor → LED long leg; LED short leg → **GND** | pin 13 and pin 14 |
+| LED | **GPIO27** → 220 Ω resistor → LED long leg; LED short leg → **GND** | pin 13 and pin 14 |
 
 The button uses the Pi's built-in pull-up resistor, so it needs no extra resistor.
 
@@ -101,7 +101,7 @@ nano .env
 - `SITE_URL`: your Vercel site address, for example `https://your-project.vercel.app` (no slash at the end).
 - `DEVICE_KEY`: exactly the same secret you set as `DEVICE_KEY` on Vercel.
 - `MIC_DEVICE`: from step 6 (usually `plughw:2,0`).
-- `AUDIO_OUT`: leave empty for now. When the USB sound card arrives, run `aplay -l` and put its device here, for example `plughw:3,0`.
+- `AUDIO_OUT`: the USB sound card. Run `aplay -l` and put its device here, for example `plughw:3,0`. If you leave it empty, the Pi's default output is used.
 
 Save with Ctrl+O, Enter, then Ctrl+X.
 
